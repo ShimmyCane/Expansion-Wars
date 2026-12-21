@@ -106,7 +106,7 @@
     win.ids.forEach(function (id) {
       var f = w.provs[id];
       if (!f.fight) return;
-      card.appendChild(el('p', 'small fight-line', '⚔️ ' + W.ownerName(w, f.fight.owner) + ' attack ' + W.aLabel(f.tier) + ' of ' + W.ownerName(w, f.owner) + ': ' + P.fightLine(w, f)));
+      card.appendChild(el('p', 'small fight-line', '⚔️ ' + W.ownerName(w, f.fight.owner) + ' attacks ' + W.aLabel(f.tier) + ' of ' + W.ownerName(w, f.owner) + ': ' + P.fightLine(w, f)));
     });
     var here = w.battles.filter(function (b) { return win.inside[b.prov]; }).slice(-3).reverse();
     if (here.length) {

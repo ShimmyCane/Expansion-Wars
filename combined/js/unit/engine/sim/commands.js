@@ -18,8 +18,12 @@
       case 'place':
         if (st.tick !== 0 || !inBox(st, u.side, cmd.x, cmd.y) || !K.passableAt(st, cmd.x, cmd.y)) return false;
         u.x = cmd.x; u.y = cmd.y; return true;
-      case 'move': u.order = { kind: 'route', points: [{ x: cmd.x, y: cmd.y }], i: 0, mode: 'move' }; return true;
-      case 'rush': u.order = { kind: 'route', points: [{ x: cmd.x, y: cmd.y }], i: 0, mode: 'rush' }; return true;
+      case 'move':
+        if (!validPoint(cmd)) return false;
+        u.order = { kind: 'route', points: [{ x: cmd.x, y: cmd.y }], i: 0, mode: 'move' }; return true;
+      case 'rush':
+        if (!validPoint(cmd)) return false;
+        u.order = { kind: 'route', points: [{ x: cmd.x, y: cmd.y }], i: 0, mode: 'rush' }; return true;
       case 'route':
         if (!Array.isArray(cmd.points) || !cmd.points.length || !cmd.points.every(validPoint)) return false;
         u.order = { kind: 'route', points: cmd.points.map(function (p) { return { x: p.x, y: p.y }; }), i: 0, mode: cmd.mode === 'rush' ? 'rush' : 'move' };
@@ -84,8 +88,6 @@
     var b = st.field.bbox[team];
     return !!b && x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1;
   }
-
-  // The result that goes back to V2. Pool is what each side has at home after the battle.
 
   K.validPoint = validPoint;
   K.apply = apply;

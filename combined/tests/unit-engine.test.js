@@ -2,7 +2,7 @@
 // No build step and no test framework: plain asserts, exit code 1 on failure.
 'use strict';
 const assert = require('assert');
-const { load, ENGINE } = require('./load');
+const { load, runner, ENGINE } = require('./load');
 const ctx = load(ENGINE);
 const V4 = ctx.V4, C = V4.CONFIG, S = V4.sim;
 
@@ -13,11 +13,8 @@ function blank(req) {
   return st;
 }
 
-let passed = 0, failed = 0;
-function test(name, fn) {
-  try { fn(); passed++; console.log('ok   ' + name); }
-  catch (e) { failed++; console.log('FAIL ' + name + '\n     ' + e.message); }
-}
+const t = runner('Unit engine');
+const test = t.test;
 
 test('same seed gives the same battle', () => {
   const req = V4.sampleRequest({ seed: 42 });
@@ -553,5 +550,4 @@ test('the randomiser never gives a side more than two of one type', () => {
   }
 });
 
-console.log('\n' + passed + ' passed, ' + failed + ' failed');
-process.exit(failed ? 1 : 0);
+t.done();

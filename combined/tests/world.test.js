@@ -106,16 +106,14 @@ t.test('a march into neutral land takes it, and the country map shows the new ow
 
 t.test('a march into a nation you are at peace with is refused', () => {
   const { XW, w } = fresh(31);
-  let found = null;
-  w.provs.forEach(p => {
-    if (found || p.owner !== w.you) return;
-    const q = p.adj.map(id => w.provs[id]).find(x => x.kind === 'province' && x.owner > 0);
-    if (q) found = { mine: p, target: q };
-  });
-  if (!found) return;   // this seed has no nation next to yours yet: nothing to check
-  const win = XW.province.window(w, found.mine.id);
-  const err = XW.province.send(w, win, w.you, found.mine.id, found.target.id, 50);
-  assert.ok(/peace/.test(err), err);
+  // Seed 31 has no nation next to yours, so put Oakfield (1, at peace with you) on one of your border provinces.
+  const mine = w.provs.find(p => p.kind === 'province' && p.owner === w.you);
+  const target = w.provs[mine.adj.find(id => w.provs[id].kind === 'province')];
+  target.owner = 1;
+  XW.world.rel(w, w.you, 1).war = false;
+  const win = XW.province.window(w, mine.id);
+  const err = XW.province.send(w, win, w.you, mine.id, target.id, 50);
+  assert.ok(/peace/.test(err), 'refused for peace, got: ' + err);
 });
 
 t.test('leaving the province lands every march at once', () => {
@@ -446,18 +444,16 @@ t.test('the tower upgrade costs gold and stone, and marks the tower upgraded', (
 t.test('garrisons drift to the border continuously, in peace and in war', () => {
   const { XW, w } = fresh(31);
   const n = w.nations[w.you];
-  const isBorder = p => p.adj.some(q => w.provs[q].kind === 'province' && w.provs[q].owner !== n.id);
   const inner = w.provs.find(p => p.kind === 'province' && p.owner === n.id);
   inner.adj.forEach(id => { if (w.provs[id].kind === 'province') w.provs[id].owner = n.id; });
   const edge = w.provs[inner.adj.find(id => w.provs[id].kind === 'province')];
   const far = edge.adj.map(id => w.provs[id]).find(Q => Q.kind === 'province' && Q.id !== inner.id && Q.owner === n.id && inner.adj.indexOf(Q.id) < 0);
-  if (!far) return;
+  assert.ok(far, 'a province of yours beyond the edge, so the interior is not on the border');
   far.owner = 1;
   inner.gar = 40;
   const before = inner.gar;
   XW.country.migrate(w, XW.world.CONFIG.MIGRATE_EVERY);
   assert.ok(inner.gar < before, 'the interior garrison drifted out after one step, with no war and no turn');
-  assert.ok(isBorder(edge) || true);
 });
 
 t.test('a fight ticker says who is fighting and when the next round is', () => {
@@ -492,14 +488,26 @@ t.test('the computer offers peace; the war goes on until you accept', () => {
   const r = XW.world.rel(w, w.you, other.id);
   r.war = true; r.warSince = 1; r.rep = 50;
   w.time.turn = 10;
+  // Only the two of you, and no army to attack with: nobody can conquer the other side during the turn, which would end the war.
+  w.nations.forEach(n => { if (n.id !== w.you && n.id !== other.id) n.alive = false; });
+  other.soldiers = 1;
   XW.country.offerCeasefire(w, other.id, w.you);
   XW.country.endTurn(w);
   assert.ok(XW.world.rel(w, w.you, other.id).war, 'still at war without your acceptance');
   const o = w.offers.find(x => x.from === other.id);
-  if (o) {
-    assert.strictEqual(XW.country.acceptOffer(w, o), null);
-    assert.strictEqual(XW.world.rel(w, w.you, other.id).war, false, 'accepting ends the war');
-  }
+  assert.ok(o, 'the offer still stands');
+  assert.strictEqual(XW.country.acceptOffer(w, o), null);
+  assert.strictEqual(XW.world.rel(w, w.you, other.id).war, false, 'accepting ends the war');
+});
+
+t.test('a nation that falls takes its peace offer with it', () => {
+  const { XW, w } = fresh(31);
+  const other = w.nations.find(n => n.id !== w.you && n.alive);
+  XW.world.rel(w, w.you, other.id).war = true;
+  XW.country.offerCeasefire(w, other.id, w.you);
+  w.provs.forEach(p => { if (p.owner === other.id) p.owner = -1; });
+  XW.country.checkFallen(w);
+  assert.strictEqual(w.offers.length, 0);
 });
 
 t.test('your ceasefire is accepted only when the other side is the weaker one', () => {

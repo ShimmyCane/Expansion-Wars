@@ -1,7 +1,7 @@
 // Expansion Wars (combined) — province scale rules: real-time garrisons and marches on the world's provinces.
 // Garrisons (p.gar) grow from the owner's field army, and soldiers march along roads (world.marches). Marches are
 // slowed and shot at by enemy fortress towers. An army that reaches an enemy province starts a fight (p.fight): it is
-// fought in risk-style dice rounds (world seconds, see P.fights). You can join that fight at any time as a battle at
+// fought in rounds (world seconds, see P.fights): by default the wave model, or the risk dice model (FIGHT_MODEL in world/config.js). You can join that fight at any time as a battle at
 // unit scale (unit/bridge.js startFight). A capture goes through the shared rule (world/rules.js capture).
 // Soldiers that reach an ally are a donation to that ally's garrison.
 (function () {

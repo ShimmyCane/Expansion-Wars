@@ -47,6 +47,7 @@
       w.nations.forEach(function (k) {
         if (k.id !== n.id) { var r = W.rel(w, n.id, k.id); r.war = false; r.trade = false; r.ally = false; }
       });
+      w.offers = (w.offers || []).filter(function (o) { return o.from !== n.id && o.to !== n.id; });   // a fallen nation offers nothing
       W.log(w, n.name + ' has fallen.');
     });
   };

@@ -2,7 +2,7 @@
 // left on, and start the frame loop.
 (function () {
   'use strict';
-  var XW = window.XW, A = XW.app, W = XW.world, C = XW.country, D = XW.core;
+  var XW = window.XW, A = XW.app, W = XW.world, D = XW.core;
 
   var saved = W.loadLocal(), w = A.modes.ensure(saved);
   W.set(w);

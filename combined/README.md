@@ -31,6 +31,7 @@ js/world/                  the single source of truth
   config.js                time dilation, saving, province window, starting garrison
   state.js                 the world's shape (documented at the top), get/set, changed(), log, lookups
   rules.js                 province tiers, who may attack whom, capture() used by every scale
+  generals.js              the generals of armies: one, or two for large armies; lost when an army falls under KEEP
   clock.js                 one world clock; real time × the scale's rate; when a turn is due
   save.js                  this device (localStorage)
   cloud.js                 the family database (table xw_worlds), via the shared sign-in

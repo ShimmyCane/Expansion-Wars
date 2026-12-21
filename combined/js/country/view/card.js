@@ -30,7 +30,7 @@
     if (R.hostile) t += ' ' + R.hostile + ' hostile province' + (R.hostile === 1 ? '' : 's') + ' on the way.';
     if (F.chip) t += ' The army loses ' + Math.round(F.chip * 100) + '% on the way.';
     if (F.far) t += ' Far away: strength −' + Math.round(F.far * 100) + '%.';
-    if (F.tail > 1) t += ' Retaking recently lost land: strength +25%.';
+    if (F.tail > 1) t += ' Retaking recently lost land: strength +' + Math.round((K().TAILWIND - 1) * 100) + '%.';
     if (R.dist > K().MAX_DIST) t += ' Too far away (the limit is ' + K().MAX_DIST + ' steps).';
     return t;
   }
@@ -126,8 +126,9 @@
         done(C.investAt(n, k) || 'Research: ' + K().TRACK[k].name + ' is now level ' + n.research[k] + '.');
       }, { disabled: n.science < c }));
     });
-    [['gold', 'Buy 10 food (20 gold)'], ['stone', 'Buy 10 food (30 stone)']].forEach(function (pair) {
-      rs.appendChild(button(pair[1], function () { done(C.buyFood(n, pair[0]) || 'You bought 10 food with ' + pair[0] + '.'); }, { disabled: n[pair[0]] < K().BUY[pair[0]] }));
+    ['gold', 'stone'].forEach(function (pay) {
+      var price = K().BUY[pay];
+      rs.appendChild(button('Buy ' + K().BUY.food + ' food (' + price + ' ' + pay + ')', function () { done(C.buyFood(n, pay) || 'You bought ' + K().BUY.food + ' food with ' + pay + '.'); }, { disabled: n[pay] < price }));
     });
     card.appendChild(rs);
     // Soldiers can leave for gold.

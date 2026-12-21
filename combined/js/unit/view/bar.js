@@ -32,7 +32,7 @@
   U.view.drawCard = function (card, w, st, ui) {
     D.clear(card);
     var b = w.battle || ui.finished, att = W.ownerName(w, b.attacker), def = W.ownerName(w, b.defender);
-    card.appendChild(el('h3', '', '⚔️ ' + att + ' attack ' + W.aLabel(b.tier) + ' of ' + def));
+    card.appendChild(el('h3', '', '⚔️ ' + att + ' attacks ' + W.aLabel(b.tier) + ' of ' + def));
     var alive = [0, 0];
     st.units.forEach(function (u) { if (u.state !== 'dead' && u.state !== 'gone' && u.side < 2) alive[u.side] += u.people; });
     card.appendChild(el('p', '', att + ': ' + Math.round(alive[0]) + ' fighting of ' + b.count + ' · ' + def + ': ' + Math.round(alive[1]) + ' of ' + b.defCount));
@@ -40,7 +40,7 @@
       ' Time here runs at ×' + W.CONFIG.RATE.unit + ': the country waits.'));
     if (st.done) {
       var r = ui.result;
-      card.appendChild(el('p', 'result', r.winner === 'attacker' ? att + ' win (' + r.how + ').' : def + ' hold (' + r.how + ').'));
+      card.appendChild(el('p', 'result', r.winner === 'attacker' ? att + ' wins (' + r.how + ').' : def + ' holds (' + r.how + ').'));
       card.appendChild(el('p', 'small', 'Left: ' + att + ' ' + r.pool.attacker + ', ' + def + ' ' + r.pool.defender + '. The result is in the world: go back to see the province.'));
     } else {
       card.appendChild(el('p', 'muted small', 'Leave the battle at any time (the crumbs above, or the mini map): the computer fights the rest, and the result goes into the world.'));

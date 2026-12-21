@@ -79,7 +79,6 @@
       created.push({ type: d.type, strategy: d.strategy, formation: d.formation, need: need, x: x, y: y });
     }
     if (arranged && created.length) {
-      var units = created.map(function (c) { return { type: c.type, unit: null, c: c }; });
       // Make the units first, at their spread positions, then move them into their arranged places.
       created.forEach(function (c) { c.unit = K.newUnit(st, side, c.type, c.strategy, c.formation, c.x, c.y, c.need); });
       arrangeArmy(st, side, created.map(function (c) { return { type: c.type, unit: c.unit }; }));
@@ -88,13 +87,19 @@
     created.forEach(function (c) { K.newUnit(st, side, c.type, c.strategy, c.formation, c.x, c.y, c.need); });
   }
 
-  // Groups: each player unit is in group 1 or 2. Each group's offsets from its centre are kept, so a group moves as one.
-  function setGroupOffsets(st, team) {
+  // A team's living units, by group number.
+  function groupsOf(st, team) {
     var groups = {};
     st.units.forEach(function (u) {
       if (u.side !== team || u.state !== 'active') return;
       (groups[u.group] = groups[u.group] || []).push(u);
     });
+    return groups;
+  }
+
+  // Groups: each player unit is in group 1 or 2. Each group's offsets from its centre are kept, so a group moves as one.
+  function setGroupOffsets(st, team) {
+    var groups = groupsOf(st, team);
     Object.keys(groups).forEach(function (g) {
       var list = groups[g], cx = 0, cy = 0;
       list.forEach(function (u) { cx += u.x; cy += u.y; });
@@ -105,11 +110,7 @@
 
   // A group's approach: one point for the group, with every member keeping its place in the formation.
   function setGroupApproach(st, team, mode) {
-    var groups = {};
-    st.units.forEach(function (u) {
-      if (u.side !== team || u.state !== 'active') return;
-      (groups[u.group] = groups[u.group] || []).push(u);
-    });
+    var groups = groupsOf(st, team);
     Object.keys(groups).forEach(function (g) {
       var anchor = K.approachFor(st, mode);
       groups[g].forEach(function (u) {

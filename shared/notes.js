@@ -151,7 +151,8 @@ window.XWNotes = (function () {
       }).catch(function (err) { say('Could not sign in: ' + (err && err.message ? err.message : 'unknown error')); });
     });
     box.querySelector('.xw-signout').addEventListener('click', function () {
-      client().then(function (c) { return c.auth.signOut(); }).then(function () { session = null; say('Signed out.'); panels.forEach(render); });
+      client().then(function (c) { return c.auth.signOut(); }).then(function () { session = null; say('Signed out.'); panels.forEach(render); })
+        .catch(function (err) { say('Could not sign out: ' + (err && err.message ? err.message : 'unknown error')); });
     });
 
     // Keep the "this note is for" line current whenever the panel opens.

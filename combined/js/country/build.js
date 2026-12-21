@@ -13,7 +13,6 @@
     var f = C.costScale(w, n);
     return { gold: Math.ceil(K().VILLAGE.gold * f), food: Math.ceil(K().VILLAGE.food * f) };
   };
-  C.canGrow = function (w, n, from) { return C.count(w, n, from) > 0 && !C.shortfall(n, C.growCost(w, n, from)); };
 
   // A village on a chosen empty dot of yours.
   C.buildAt = function (w, n, p) {

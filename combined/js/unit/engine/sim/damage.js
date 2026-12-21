@@ -41,7 +41,6 @@
     boostNear(st, u.side, u.x, u.y, C.MORALE.enemyFleeRange, C.MORALE.enemyFlee, true);
   }
 
-  // Damage is worked out for every hit first, then applied together, so the order of hits does not favour a side.
   // The strongest aura of its side's generals that unit a stands in (the general's own unit included), or 1 for none.
   function auraMul(st, a) {
     var best = 1;
@@ -56,6 +55,7 @@
   K.auraMul = auraMul;
   K.inAura = function (st, a) { return auraMul(st, a) > 1; };
 
+  // Damage is worked out for every hit first, then applied together, so the order of hits does not favour a side.
   function applyHits(st, hits) {
     var pending = [];
     hits.forEach(function (h) {

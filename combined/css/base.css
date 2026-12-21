@@ -36,7 +36,6 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--paper); borde
 .clock { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
 .ready { font-weight: 700; }
 .fast { min-height: 34px; padding: 4px 10px; box-shadow: none; }
-.fast[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 /* A fight: its ticker, and the join button under it */
 .fight-box { border: 2px solid var(--war); border-radius: 12px; padding: 8px 10px; display: grid; gap: 6px; background: #fff5f3; }
 .fight-box p { margin: 0; }
@@ -98,11 +97,11 @@ main { padding: 0 16px 90px; }
 .settings input[type="number"] { width: 110px; font: inherit; padding: 6px; border-radius: 8px; border: 2px solid var(--line); }
 .settings .ok { color: var(--trade); }
 .settings .bad { color: var(--war); }
+.settings label.check { display: block; margin: 8px 0; font-size: 14px; }
 
 /* A message that shows for a moment */
 .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: var(--paper);
   padding: 10px 16px; border-radius: 12px; max-width: calc(100vw - 120px); z-index: 6; font-size: 15px; }
-.settings label.check { display: block; margin: 8px 0; font-size: 14px; }
 /* The difficulty picker when a campaign starts. */
 .overlay { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.35); display: grid; place-items: center; padding: 16px; }
 .overlay-card { background: var(--card); border-radius: 16px; padding: 18px 20px; max-width: 420px; width: 100%; display: grid; gap: 6px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2); }

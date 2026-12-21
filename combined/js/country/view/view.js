@@ -15,7 +15,7 @@
   // joins the fights you are in, as a battle at unit scale. Fights resolve by themselves in rounds if nobody joins.
   function fightCount(w) { return w.provs.filter(function (p) { return p.fight; }).length; }
   function fightText(w, p) {
-    return '⚔️ ' + W.ownerName(w, p.fight.owner) + ' attack ' + W.aLabel(p.tier) + ' of ' + W.ownerName(w, p.owner) + ': ' + XW.province.fightLine(w, p);
+    return '⚔️ ' + W.ownerName(w, p.fight.owner) + ' attacks ' + W.aLabel(p.tier) + ' of ' + W.ownerName(w, p.owner) + ': ' + XW.province.fightLine(w, p);
   }
   function fightBoard(w) {
     w.provs.forEach(function (p) {
@@ -110,7 +110,7 @@
       pinch = null;
       if (id !== null && W.get().provs[Number(id)].kind === 'province') A.scales.go('province', Number(id));
     }, { passive: false });
-    svgEl.addEventListener('touchend', function () { pinch = null; });
+    ['touchend', 'touchcancel'].forEach(function (type) { svgEl.addEventListener(type, function () { pinch = null; }); });
   }
 
   A.views = A.views || {};

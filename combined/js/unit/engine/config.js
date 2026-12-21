@@ -64,7 +64,7 @@
     CATAPULT_WALLS: 1.5,    // catapults against units on town, wall or gate tiles
     REAR_MUL: 1.3,          // extra damage taken when hit from directly behind
 
-    // People per dot at each battle scale (cavalry and catapults are set in sim.js).
+    // People per dot at each battle scale (cavalry and heavy cavalry get half a grain, catapults a crew of up to four: sim/base.js peopleFor).
     GRAIN: { village: 1, fortress: 20, country: 100 },
     // Battle clock caps, in seconds. To confirm after first games.
     CAP: { village: 120, fortress: 120, country: 300 },
@@ -193,7 +193,7 @@
     FOOTPRINT: 0.45,
     // Inside a walled settlement: how many units fit, by settlement. Units beyond that stand outside.
     CAPACITY: { village: 4, town: 8, city: 8, fortress: 12 },
-    // Inside the walls, a unit is sheltered from arrows fired from outside, sees further, and is hidden from outside beyond HIDE.wall.
+    // Inside the walls, a unit is sheltered from arrows fired from outside, sees further, and is hidden from outside beyond WALL.hide.
     WALL: { arrow: 0.5, sight: 3, hide: 2.5 },
 
     // Formations. Each side can arrange up to two groups. A unit's role sets where it stands when the army is arranged.

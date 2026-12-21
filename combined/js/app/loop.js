@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var XW = window.XW, A = XW.app, W = XW.world, C = XW.country, bus = XW.core.bus;
-  var last = null, saveT = 0, glanceT = 0, genT = 0, dirty = false, pendingRender = false, running = false;
+  var last = null, saveT = 0, glanceT = 0, genT = 0, pendingRender = false, running = false;
 
   // Save on this device at once, and to the family database (at once for a turn or a battle, otherwise when due).
   A.saveNow = function (reason) {
@@ -12,7 +12,6 @@
     if (!w) return;
     W.saveLocal(w);
     W.cloud.sync(w, reason === 'turn' || reason === 'battle' || reason === 'button');
-    dirty = false;
     saveT = 0;
   };
 
@@ -46,7 +45,6 @@
 
   // A change redraws the scale on screen once, on the next frame, however many changes there were.
   bus.on('world:changed', function () {
-    dirty = true;
     if (pendingRender) return;
     pendingRender = true;
     requestAnimationFrame(function () {
@@ -73,5 +71,4 @@
     running = true;
     requestAnimationFrame(frame);
   };
-  A.isDirty = function () { return dirty; };
 })();

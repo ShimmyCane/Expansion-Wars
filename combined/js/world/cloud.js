@@ -15,17 +15,21 @@
     bus.emit('world:saved', { where: 'cloud', ok: state === 'ok', message: message });
   }
 
+  // Rejects if p takes longer than the timeout. The timer is cleared once p settles, so none is left running.
   function withTimeout(p) {
-    return Promise.race([p, new Promise(function (_, reject) {
-      setTimeout(function () { reject(new Error('Timed out')); }, cfg.timeoutMs || 8000);
-    })]);
+    var timer;
+    var limit = new Promise(function (_, reject) {
+      timer = setTimeout(function () { reject(new Error('Timed out')); }, cfg.timeoutMs || 8000);
+    });
+    return Promise.race([p, limit]).then(function (v) { clearTimeout(timer); return v; }, function (err) { clearTimeout(timer); throw err; });
   }
 
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
       var s = document.createElement('script');
       s.src = src; s.onload = resolve;
-      s.onerror = function () { reject(new Error('Could not load the database library')); };
+      // A failed tag is removed, so a retry does not leave one more dead script element behind each time.
+      s.onerror = function () { s.remove(); reject(new Error('Could not load the database library')); };
       document.head.appendChild(s);
     });
   }

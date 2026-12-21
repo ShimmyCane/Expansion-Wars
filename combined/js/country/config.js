@@ -1,4 +1,4 @@
-// Expansion Wars (combined) — every tuned number of the country scale. Ported from the country scale (country/js/country.js).
+// Expansion Wars (combined) — every tuned number of the country scale. Ported from the country scale (archive/country-scale/js/country.js).
 // Tiers and the capture rule are shared by all scales: see world/rules.js.
 (function () {
   'use strict';

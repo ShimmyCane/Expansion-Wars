@@ -28,7 +28,7 @@
   <script>
     (function () {
       'use strict';
-      // The province game keeps its best wins under this key (province/js/store.js, SCORES_KEY).
+      // The archived province build keeps its best wins under this key (archive/province-scale/js/store.js, SCORES_KEY).
       var list = [];
       try { list = JSON.parse(localStorage.getItem('xw_scores_v1') || '[]'); } catch (e) { list = []; }
       if (!Array.isArray(list)) list = [];

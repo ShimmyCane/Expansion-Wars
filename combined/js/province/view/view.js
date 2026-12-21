@@ -143,7 +143,8 @@
     foldMini(readFold());
     svgEl.addEventListener('click', function (e) {
       if (dragged) { dragged = false; return; }
-      tap(idAt(e) === null ? -1 : idAt(e));
+      var id = idAt(e);
+      tap(id === null ? -1 : id);
     });
     svgEl.addEventListener('wheel', function (e) {
       e.preventDefault();

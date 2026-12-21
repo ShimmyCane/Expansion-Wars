@@ -41,8 +41,6 @@
   // A small hash, so each battle in a world has its own seed.
   function seedFor(w, n) { return ((w.seed * 2654435761) ^ (n * 40503)) >>> 0 || 1; }
 
-  // The battle request for `count` soldiers from province `from` attacking province `to`. attOwner is who attacks (it is
-  // the owner of `from` unless a fight says otherwise); the defender is whoever holds `to` now, with its garrison.
   // The generals a side brings, as their stars, strongest first. ids: the side's generals in the world; with none (an
   // army that has not been looked at yet), as many as its size calls for, with no stars.
   function generals(w, ids, n) {
@@ -53,6 +51,8 @@
     return out;
   }
 
+  // The battle request for `count` soldiers from province `from` attacking province `to`. attOwner is who attacks (it is
+  // the owner of `from` unless a fight says otherwise); the defender is whoever holds `to` now, with its garrison.
   U.requestFor = function (w, from, to, count, attOwner, attGens, defGens) {
     var a = w.provs[from], d = w.provs[to], def = Math.floor(d.gar || 0);
     var att = attOwner === undefined ? a.owner : attOwner;

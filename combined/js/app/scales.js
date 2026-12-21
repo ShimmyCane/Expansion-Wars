@@ -27,7 +27,6 @@
   }
 
   A.scales = {
-    current: function () { var w = W.get(); return w ? w.view.scale : 'country'; },
     open: open,
     // Go to a scale. prov: the province to zoom into (province scale); kept as it is when left out.
     go: function (scale, prov) {

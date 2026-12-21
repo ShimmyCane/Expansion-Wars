@@ -60,7 +60,7 @@
   W.get = function () { return current; };
   W.set = function (w) { current = w; bus.emit('world:new', w); bus.emit('world:changed', w, 'new'); };
 
-  // Call after any change, with a few words on what changed. Views redraw; the saver notes the world is dirty.
+  // Call after any change, with a few words on what changed. Views redraw on the next frame (app/loop.js).
   W.changed = function (reason) {
     if (!current) return;
     current.updated = new Date().toISOString();
