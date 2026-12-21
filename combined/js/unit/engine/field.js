@@ -82,7 +82,8 @@
 
     // Road: straight along the centre row from the attacker's edge to the settlement's west gate (or the flag).
     var flagX = Math.floor(COLS / 2), flagY = Math.floor(ROWS / 2);
-    var roadEnd = settlement === 'none' ? flagX - 2 : sx - hx;
+    // Captains make good use of a road (gen.brain), so in their open battles it runs on to the defender's edge as well.
+    var roadEnd = settlement !== 'none' ? sx - hx : gen.brain === 'captain' ? COLS - 1 : flagX - 2;
     if (gen.roads) {
       for (x = 0; x <= roadEnd; x++) {
         var c = get(x, sy);

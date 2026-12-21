@@ -91,7 +91,7 @@
   A.toast = function (text) {
     if (!text) return;
     var t = document.querySelector('.toast');
-    if (!t) { t = D.el('div', 'toast'); document.body.appendChild(t); }
+    if (!t) { t = D.el('div', 'toast'); (document.querySelector('main') || document.body).appendChild(t); }   // in main, so full screen shows it too
     t.textContent = text;
     t.hidden = false;
     clearTimeout(toastTimer);

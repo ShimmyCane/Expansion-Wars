@@ -159,6 +159,43 @@
     // Moving as a team (units with no order): the line (pikemen and swordsmen) keeps within COHESION tiles of its rearmost
     // unit, and ranged units stay BEHIND tiles behind the front of the line until an enemy is in their range.
     TEAM: { line: ['pikemen', 'swordsmen'], cohesion: 2.5, behind: 1.5 },
+    // Captains (sim/captain.js): how a unit weighs its targets and looks after itself. The first block is the worth of a target.
+    CAPTAIN: {
+      matchup: 1.0,         // times the log of what it deals over what it takes
+      travel: 0.35,         // off for each second of walking to reach it
+      weak: 0.8,            // for an enemy that has lost its people, by the share lost
+      shaken: 0.6,          // for an enemy with low morale, by the share gone
+      focus: 0.25,          // for each friend already on it (three at most)
+      stick: 0.5,           // for the target it already has, so it does not dither
+      rescue: 0.7,          // for an enemy in among its side's shooters
+      general: 0.4,         // for the enemy's general
+      exposed: 0.5,         // for an enemy that shows it a side or its back
+      point: 1.0,           // for an enemy standing on an objective
+      holders: 2,           // captains sent to stand on an objective its side does not hold
+      holdFrom: 7,          // ... from this close
+      leadBack: 1.6, leadReach: 2.5,   // how far the general keeps behind the foremost soldiers, and what it goes for from there
+      column: 3, press: 2,  // march in column while the enemy is this far from reaching it; an enemy this close is face to face
+      late: 8,              // seconds of an enemy's hold after which any unit goes to stand in the way
+      contact: 7,          // an enemy this close: form up. Further off: march
+      loose: 12, tight: 2,   // tiles the line may stretch on the march, and near the enemy
+      keep: 5.5,            // the ground a side fights for: this many tiles round the objective
+      gather: 10,           // how far from the middle of a walled place the army gathers before it goes in
+      stray: 10,            // a unit further behind than this is not waited for
+      urgent: 4,            // seconds an enemy may stand on an objective before everyone goes in
+      preyRange: 3,         // an enemy this close to a shooter counts as in among them
+      aggro: 5,             // an attack-move stops to fight enemies within this many tiles
+      guard: 3.5,           // a unit that has done its order fights within this many tiles of the spot
+      walls: 6, post: 8,    // the same for a defender posted inside walls, and in the open
+      sally: 6,             // ... and this much further when it is being hit there
+      surround: 2.5,        // foot soldiers pick a place round the target from this close
+      flank: 1.2,           // tiles they walk further to come at a side (twice that for the rear)
+      stepBack: 2.2,        // shooters step back from slower melee enemies this close
+      withdraw: 28,         // morale under which a unit pulls back to recover ...
+      steady: 55,           // ... until it is back to this
+      safe: 7,              // and how far from the enemy it stops
+      avoid: 3, avoidCost: 6,   // the ground near an enemy that beats it: tiles, and how much longer it seems
+      think: 20             // steps between new looks at where the danger is
+    },
     // A general is a squad of heavy cavalry (an army of 100 has one, 500 two). Its own units within RADIUS tiles strike MUL
     // times as hard; each of its stars adds STAR to that and to its own strength. If a general is destroyed, every unit
     // of its side loses LOSS morale.
@@ -178,6 +215,7 @@
       facing: true,         // units have a front; flanks and rear are exposed (battalions and squads)
       ambush: 'prompt',     // prompt: you choose when a hidden unit strikes. auto: it strikes on its own
       approach: 'mixed',    // where units head by default: flank, centre, base, or mixed ('none' keeps them still)
+      brain: 'basic',       // how units think: basic (the nearest enemy) or captain (sim/captain.js). The world's battles use captain
       woods: true,          // dark woods on both sides (the Woods option)
       walls: true           // settlement walls; off leaves the settlement as open ground with its buildings
     },

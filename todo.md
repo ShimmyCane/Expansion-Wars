@@ -344,3 +344,12 @@ Unit battles
 - [x] **On screen:** ⭐ and stars on provinces and marches, the selected province's generals (who leads, wins, losses) on the card, ⭐★ on the general's squad in battle and in fight lines.
 - [ ] **Decide:** stars at 16 wins (2ⁿ gives four; the note said three). Convo v0.21 question 14.
 
+
+## Seamless zoom, and units that think (2026-12-21, convo v0.22)
+
+- [x] **One camera** from the country to a battlefield: wheel, two fingers, dragging, a rail with a stop for each scale. Time slows smoothly on the way in.
+- [x] **The world never stops:** marches walk on at every scale, and a battle goes on under its captains when you zoom out.
+- [x] **Battle page:** drag a unit to send it, drag a box round several, tap or drag onto an enemy to attack, draw a curved path; health, morale, facing, ranges and routes on the map; a list of your units and what each is doing.
+- [x] **Captains:** each unit picks targets, ways and formations for itself, and obeys orders. Tested by bots.
+- [ ] **Try it on a phone and iPad.** Only checked in headless Chromium, with mouse and simulated touch.
+- [ ] **Attackers have the edge** in even open battles (about 3 in 4) now that both sides have captains. Decide: convo v0.22 question 2.

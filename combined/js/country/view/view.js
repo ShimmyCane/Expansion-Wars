@@ -1,10 +1,10 @@
 // Expansion Wars (combined) — the country scale on screen: the map, the card and the log. Tap a province to see it and
-// its nation; zoom in on it (the button, the mouse wheel, or two fingers apart) to go down to the province scale.
+// its nation; zoom in on it (the button, the wheel, or two fingers apart; app/zoom.js) to go down to the province scale.
 (function () {
   'use strict';
   var XW = window.XW, C = XW.country, W = XW.world, A = XW.app, D = XW.core;
   var ui = { prov: null, nation: null, moveFrom: null };
-  var svgEl, card, logEl, bound = false, tickT = 0;
+  var svgEl, live, card, logEl, bound = false, tickT = 0;
 
   function done(msg) {
     if (msg) A.toast(msg);
@@ -52,6 +52,8 @@
   function render(w) {
     if (ui.nation === null) ui.nation = w.you;
     C.view.drawMap(svgEl, w, ui);
+    live = D.svg('g', { 'class': 'live' }, svgEl);
+    C.view.drawLive(live, w);
     D.clear(card);
     offerBoard(w);
     fightBoard(w);
@@ -87,30 +89,6 @@
       ui.nation = w.provs[id].owner >= 0 ? w.provs[id].owner : ui.nation;
       render(w);
     });
-    // Zooming in on a province (wheel up) goes down to the province scale.
-    svgEl.addEventListener('wheel', function (e) {
-      e.preventDefault();
-      if (e.deltaY >= 0) return;
-      var w = W.get(), id = provAt(e);
-      if (id !== null && w.provs[id].kind === 'province') A.scales.go('province', id);
-    }, { passive: false });
-    // Two fingers moving apart on a province does the same.
-    var pinch = null;
-    svgEl.addEventListener('touchstart', function (e) {
-      if (e.touches.length !== 2) return;
-      var a = e.touches[0], b = e.touches[1];
-      pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
-    }, { passive: true });
-    svgEl.addEventListener('touchmove', function (e) {
-      if (!pinch || e.touches.length !== 2) return;
-      e.preventDefault();
-      var a = e.touches[0], b = e.touches[1];
-      if (Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) < pinch.d * 1.4) return;
-      var hit = document.elementFromPoint(pinch.x, pinch.y), id = hit && hit.getAttribute ? hit.getAttribute('data-id') : null;
-      pinch = null;
-      if (id !== null && W.get().provs[Number(id)].kind === 'province') A.scales.go('province', Number(id));
-    }, { passive: false });
-    ['touchend', 'touchcancel'].forEach(function (type) { svgEl.addEventListener(type, function () { pinch = null; }); });
   }
 
   A.views = A.views || {};
@@ -126,6 +104,7 @@
     render: render,
     // The tickers update twice a second; the card is redrawn only when a fight starts or ends.
     tick: function (w, dt) {
+      if (live && (w.marches.length || w.battle || live.firstChild)) C.view.drawLive(live, w);
       tickT += dt;
       if (tickT < 0.5) return;
       tickT = 0;

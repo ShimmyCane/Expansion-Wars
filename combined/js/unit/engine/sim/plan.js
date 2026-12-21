@@ -127,7 +127,7 @@
     if (o && o.kind === 'route') {
       var pts = [{ x: u.x, y: u.y }], px = u.x, py = u.y;
       for (var i = o.i; i < o.points.length; i++) {
-        var seg = K.pathTo(st, px, py, o.points[i].x, o.points[i].y);
+        var seg = K.smart(st, u.side) ? K.captainPath(st, u, px, py, o.points[i].x, o.points[i].y) : K.pathTo(st, px, py, o.points[i].x, o.points[i].y);
         pts = pts.concat(seg.slice(1));
         px = o.points[i].x; py = o.points[i].y;
       }
@@ -136,7 +136,7 @@
     if (o && o.kind === 'hold') return { kind: 'stop', points: [], stop: { x: u.x, y: u.y } };
     if (u.station) return { kind: 'stop', points: [], stop: { x: u.station.x, y: u.station.y } };
     if (u.strategy === 'ambush' && !u.sprung) return { kind: 'stop', points: [], stop: { x: u.x, y: u.y } };
-    if (u.approach && K.dist(u.x, u.y, u.approach.x, u.approach.y) > 0.5) {
+    if (u.approach && !K.smart(st, u.side) && K.dist(u.x, u.y, u.approach.x, u.approach.y) > 0.5) {
       return { kind: 'march', points: K.pathTo(st, u.x, u.y, u.approach.x, u.approach.y), stop: null };
     }
     return null;

@@ -5,6 +5,16 @@
   var XW = window.XW, C = XW.country, W = XW.world, D = XW.core, G = XW.core.geom;
   C.view = C.view || {};
 
+  // What moves on the country map: soldiers on the road, and the battle being fought, at its place.
+  C.view.drawLive = function (layer, w) {
+    D.clear(layer);
+    w.marches.forEach(function (m) {
+      var at = XW.province.marchAt(w, m);
+      D.svg('circle', { cx: at.x, cy: at.y, r: 5, 'class': 'march o' + m.owner }, layer);
+    });
+    XW.unit.view.inset(layer, w);
+  };
+
   C.view.drawMap = function (svgEl, w, ui) {
     var K = C.CONFIG;
     D.clear(svgEl);

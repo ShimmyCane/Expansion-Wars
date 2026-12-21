@@ -19,6 +19,7 @@
     var cur = W.get();
     if (cur && !cur.over) W.skipToTurnEnd(cur);
   });
+  A.zoom.init();
   A.scales.open(w, w.view.scale);
   W.saveLocal(w);
   A.start();

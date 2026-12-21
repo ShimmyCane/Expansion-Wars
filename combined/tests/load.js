@@ -10,7 +10,7 @@ const ROOT = path.join(__dirname, '..', 'js');
 // The unit battle engine: no DOM, no world. Runs on its own.
 const ENGINE = [
   'unit/engine/config', 'unit/engine/field',
-  'unit/engine/sim/base', 'unit/engine/sim/vision', 'unit/engine/sim/move', 'unit/engine/sim/combat',
+  'unit/engine/sim/base', 'unit/engine/sim/vision', 'unit/engine/sim/move', 'unit/engine/sim/combat', 'unit/engine/sim/captain',
   'unit/engine/sim/decide', 'unit/engine/sim/damage', 'unit/engine/sim/objectives', 'unit/engine/sim/end',
   'unit/engine/sim/plan', 'unit/engine/sim/api', 'unit/engine/sim/commands', 'unit/engine/sim/result',
   'unit/engine/insignia', 'unit/engine/contract'

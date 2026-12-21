@@ -868,4 +868,68 @@ t.test('taking the last province of the last opponent wins', () => {
   assert.strictEqual(w.over, 'won');
 });
 
+// ---- Zoom, and the battle that goes on at every scale -------------------------------------------------------------------
+t.test('time slows down smoothly as the camera goes in, and meets each scale exactly', () => {
+  const { XW, w } = fresh();
+  const R = XW.world.CONFIG.RATE;
+  w.view.prov = w.provs.find(p => p.kind === 'province' && p.tier !== 'f').id;
+  const at = d => { w.view.depth = d; return XW.world.rateFor(w, d < 0.5 ? 'country' : d < 1.5 ? 'province' : 'unit'); };
+  [[0, R.country], [1, R.province], [2, R.unit]].forEach(([d, r]) => assert.ok(Math.abs(at(d) - r) < 1e-12, 'depth ' + d));
+  let last = Infinity;
+  for (let d = 0; d <= 2.0001; d += 0.05) {
+    const r = at(Math.min(2, d));
+    assert.ok(r <= last + 1e-12, 'never faster on the way in');
+    assert.ok(last === Infinity || last / r < 1.2, 'no jump at depth ' + d.toFixed(2));
+    last = r;
+  }
+});
+
+function openBattle(att, def) {
+  const f = fresh(31), pair = neutralNextToYou(f.w);
+  pair.mine.gar = att; pair.target.gar = def;
+  assert.strictEqual(f.XW.unit.start(f.w, f.XW.province.window(f.w, pair.mine.id), pair.mine.id, pair.target.id, 100), null);
+  return Object.assign(f, { pair });
+}
+
+t.test('a battle runs on its own, and its result lands in the world once', () => {
+  const { XW, w, pair } = openBattle(60, 30);
+  let ends = 0;
+  XW.core.bus.on('battle:end', () => ends++);
+  for (let i = 0; i < 4000 && w.battle; i++) XW.unit.run(w, 0.1);
+  assert.strictEqual(w.battle, null);
+  assert.strictEqual(ends, 1);
+  assert.strictEqual(w.battles.length, 1);
+  const b = w.battles[0];
+  if (b.winner === 'attacker') assert.strictEqual(Math.floor(pair.target.gar), b.left.attacker);
+  else { assert.strictEqual(pair.target.gar, b.left.defender); assert.strictEqual(pair.mine.gar, b.left.attacker); }
+});
+
+t.test('a battle left running and saved goes on from the same place', () => {
+  const { XW, w } = openBattle(60, 50);
+  XW.unit.run(w, 8);
+  const again = JSON.parse(JSON.stringify(w));
+  const snap = st => JSON.stringify(st.units.map(u => [u.id, u.x, u.y, u.people, u.state, u.formation]));
+  const before = snap(XW.unit.live(w));
+  assert.strictEqual(snap(XW.unit.live(again)), before);
+});
+
+t.test('soldiers who come to a province with a battle on it wait until it is over', () => {
+  const { XW, w, pair } = openBattle(60, 30);
+  w.marches.push({ id: 999, owner: w.you, from: pair.mine.id, to: pair.target.id, count: 25, p: 0.99, route: [], gens: [] });
+  const none = { ids: [], inside: {} };
+  for (let i = 0; i < 100; i++) XW.province.step(w, none, 0.1, { grow: false });
+  assert.strictEqual(w.marches.length, 1, 'still outside');
+  assert.ok(!pair.target.fight, 'no second fight on the province');
+  XW.unit.close(w);
+  XW.province.step(w, none, 0.1, { grow: false });
+  assert.strictEqual(w.marches.length, 0, 'they go in when it is over');
+  assert.ok(pair.target.fight || pair.target.owner === w.you);
+});
+
+t.test('captains beat the old brain, from both sides of the same battle', () => {
+  const { duel } = require('./unit-bots');
+  const r = duel({ battles: 5, from: 301 });      // one on each kind of ground; node tests/unit-bots.js plays many more
+  assert.ok(r.wins >= 7, 'captains won ' + r.wins + ' of ' + r.games);
+});
+
 t.done();

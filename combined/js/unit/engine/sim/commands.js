@@ -21,12 +21,15 @@
       case 'move':
         if (!validPoint(cmd)) return false;
         u.order = { kind: 'route', points: [{ x: cmd.x, y: cmd.y }], i: 0, mode: 'move' }; return true;
+      case 'march':
+        if (!validPoint(cmd)) return false;
+        u.order = { kind: 'route', points: [{ x: cmd.x, y: cmd.y }], i: 0, mode: 'march' }; return true;
       case 'rush':
         if (!validPoint(cmd)) return false;
         u.order = { kind: 'route', points: [{ x: cmd.x, y: cmd.y }], i: 0, mode: 'rush' }; return true;
       case 'route':
         if (!Array.isArray(cmd.points) || !cmd.points.length || !cmd.points.every(validPoint)) return false;
-        u.order = { kind: 'route', points: cmd.points.map(function (p) { return { x: p.x, y: p.y }; }), i: 0, mode: cmd.mode === 'rush' ? 'rush' : 'move' };
+        u.order = { kind: 'route', points: cmd.points.map(function (p) { return { x: p.x, y: p.y }; }), i: 0, mode: cmd.mode === 'rush' || cmd.mode === 'march' ? cmd.mode : 'move' };
         return true;
       case 'attack':
         var t = K.findUnit(st, cmd.target);
@@ -44,10 +47,10 @@
         u.strategy = cmd.value; u.order = null; u.sprung = false; u.strikePrompt = false; return true;
       case 'formation':
         if (!C.FORMATION[cmd.value]) return false;
-        u.formation = cmd.value; return true;
+        u.formation = cmd.value; u.drilled = true; return true;
       case 'proceed':
         u.order = null; u.station = null;
-        u.strategy = u.plan.strategy; u.formation = u.plan.formation; return true;
+        u.strategy = u.plan.strategy; u.formation = u.plan.formation; u.drilled = false; return true;
     }
     return false;
   }
@@ -78,7 +81,7 @@
         return true;
       case 'formation':
         if (!C.FORMATION[cmd.value]) return false;
-        members.forEach(function (u) { u.formation = cmd.value; });
+        members.forEach(function (u) { u.formation = cmd.value; u.drilled = true; });
         return true;
     }
     return false;

@@ -1,17 +1,23 @@
 // Expansion Wars (combined) — the province scale on screen. Runs province time for the window while you look at it:
-// garrisons grow, soldiers march, computer nations move. Wheel out (or pinch in) to go back up to the country.
+// garrisons grow, soldiers march, computer nations move. The camera (app/zoom.js) goes in and out, and moves the window.
 (function () {
   'use strict';
   var XW = window.XW, P = XW.province, W = XW.world, A = XW.app, D = XW.core;
   var ui = { sel: null, target: null };
-  var win = null, svgEl, ground, live, bar, card, mini, groundKey = '', bound = false, cardT = 0;
+  var win = null, svgEl, ground, live, inset, bar, card, mini, groundKey = '', bound = false, cardT = 0;
+
+  // The spots and marches, and the battle being fought at its place on the map: zoom in on it to take command.
+  function drawMoving(w) {
+    P.view.drawLive(live, w, win, ui);
+    if (w.battle || inset.firstChild) { D.clear(inset); XW.unit.view.inset(inset, w); }
+  }
 
   function redraw() {
     var w = W.get();
     if (!win) return;
     var key = P.view.groundKey(w, win, ui);
     if (key !== groundKey) { P.view.drawGround(ground, w, win, ui); groundKey = key; }
-    P.view.drawLive(live, w, win, ui);
+    drawMoving(w);
     P.view.drawBar(bar, w, win, ui, act);
     P.view.drawCard(card, w, win, ui);
     A.mini.draw(mini, w, win);
@@ -21,19 +27,6 @@
     done: function (msg) { if (msg) A.toast(msg); W.changed('province'); }
   };
 
-  // Full screen: the province fills the screen (the browser's full screen too, where it allows it), with the soldiers
-  // of each nation in the lower left corner of the map.
-  function setFull(on, fromBrowser) {
-    var sect = D.$('scale-province'), btn = D.$('province-full');
-    sect.classList.toggle('full', on);
-    btn.textContent = on ? '✕' : '⛶';
-    btn.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
-    if (fromBrowser) return;
-    try {
-      if (on && sect.requestFullscreen && !document.fullscreenElement) sect.requestFullscreen().catch(function () {});
-      if (!on && document.fullscreenElement) document.exitFullscreen().catch(function () {});
-    } catch (e) { /* the page still fills the window */ }
-  }
   var FOLD_KEY = 'xw-province-mini-folded';
   function readFold() { try { return localStorage.getItem(FOLD_KEY) === '1'; } catch (e) { return false; } }
   function foldMini(on) {
@@ -82,8 +75,8 @@
   // Drag: press on one of your provinces and let go on another (in this window). The garrisons move there, at the share
   // chosen on the bar, along your roads. Passing over your other provinces on the way adds them to the group (as in the
   // spot game): a drop sends each one that has a route to the target, and a drop on your own province reinforces it.
-  // A drag is not a tap.
-  var drag = null, dragged = false, dragLayer = null;
+  // A drag that starts anywhere else moves the map (app/zoom.js).
+  var drag = null, press = null, dragLayer = null;
   function idAt(e) { var t = e.target.closest ? e.target.closest('[data-id]') : null; return t ? Number(t.getAttribute('data-id')) : null; }
   function idUnder(e) { var hit = document.elementFromPoint(e.clientX, e.clientY); var v = hit && hit.getAttribute ? hit.getAttribute('data-id') : null; return v === null ? null : Number(v); }
   function ownSource(w, id) { var p = w.provs[id]; return !!p && p.kind === 'province' && p.owner === w.you && p.gar >= 1; }
@@ -103,26 +96,29 @@
   function bind() {
     if (bound) return;
     bound = true;
+    // A tap is a press and a release at one place. (The browser's own click is not used: the spots are redrawn every frame,
+    // so the spot pressed is often gone by the release, and the click is lost.)
     svgEl.addEventListener('pointerdown', function (e) {
+      if (e.button) return;
       var w = W.get(), id = idAt(e);
-      dragged = false;
+      press = { x: e.clientX, y: e.clientY, id: e.pointerId };
       drag = (id !== null && ownSource(w, id)) ? { sources: [id], x: e.clientX, y: e.clientY, moved: false, target: null } : null;
     });
-    svgEl.addEventListener('pointermove', function (e) {
-      if (!drag) return;
+    window.addEventListener('pointermove', function (e) {
+      if (!drag || !win) return;
       var w = W.get();
       if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) drag.moved = true;
       drag.target = idUnder(e);
       if (drag.moved && drag.target !== null && ownSource(w, drag.target) && drag.sources.indexOf(drag.target) < 0) drag.sources.push(drag.target);
       drawDrag(e);
     });
-    svgEl.addEventListener('pointerup', function (e) {
-      if (!drag) return;
-      var d = drag;
-      drag = null;
+    window.addEventListener('pointerup', function (e) {
+      if (!win) return;
+      var tapped = press && press.id === e.pointerId && Math.hypot(e.clientX - press.x, e.clientY - press.y) <= 8, d = drag;
+      press = null; drag = null;
       drawDrag(null);
-      if (!d.moved) return;
-      dragged = true;
+      if (tapped) { var on = idUnder(e); tap(on === null ? -1 : on); return; }
+      if (!d || !d.moved) return;
       var to = idUnder(e);
       if (to === null) return;
       var w = W.get(), group = d.sources.filter(function (s) { return s !== to; });
@@ -135,32 +131,12 @@
       ui.sel = null; ui.target = null;
       act.done(sent ? (sent === 1 ? 'Soldiers sent.' : 'Sent from ' + sent + ' provinces.') : first);
     });
-    svgEl.addEventListener('pointercancel', function () { drag = null; drawDrag(null); });
-    // Full screen, and the mini map folded away (remembered on this device).
-    D.$('province-full').addEventListener('click', function () { setFull(!D.$('scale-province').classList.contains('full')); });
-    document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement) setFull(false, true); });
+    function drop() { drag = null; press = null; drawDrag(null); }
+    window.addEventListener('pointercancel', drop);
+    XW.core.bus.on('gesture:two', drop);
+    // The mini map folded away (remembered on this device).
     D.$('province-mini-toggle').addEventListener('click', function () { foldMini(!mini.classList.contains('folded')); });
     foldMini(readFold());
-    svgEl.addEventListener('click', function (e) {
-      if (dragged) { dragged = false; return; }
-      var id = idAt(e);
-      tap(id === null ? -1 : id);
-    });
-    svgEl.addEventListener('wheel', function (e) {
-      e.preventDefault();
-      if (e.deltaY > 0) A.scales.go('country');
-    }, { passive: false });
-    var pinch = null;
-    svgEl.addEventListener('touchstart', function (e) {
-      if (e.touches.length === 2) pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-    }, { passive: true });
-    svgEl.addEventListener('touchmove', function (e) {
-      if (pinch === null || e.touches.length !== 2) return;
-      e.preventDefault();
-      var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-      if (d < pinch * 0.7) { pinch = null; A.scales.go('country'); }
-    }, { passive: false });
-    svgEl.addEventListener('touchend', function () { pinch = null; });
     A.mini.bind(mini);
   }
 
@@ -170,10 +146,8 @@
     show: function (w) {
       svgEl = D.$('province-map'); bar = D.$('province-bar'); card = D.$('province-card'); mini = D.$('province-mini');
       win = P.window(w, w.view.prov);
-      var f = P.view.frame(win);
-      svgEl.setAttribute('viewBox', [f.x, f.y, f.w, f.h].join(' '));
       D.clear(svgEl);
-      ground = D.svg('g', {}, svgEl); live = D.svg('g', {}, svgEl); dragLayer = D.svg('g', {}, svgEl);
+      ground = D.svg('g', {}, svgEl); live = D.svg('g', {}, svgEl); inset = D.svg('g', {}, svgEl); dragLayer = D.svg('g', {}, svgEl);
       groundKey = '';
       goT = 0;
       if (D.$('province-count')) D.$('province-count').hidden = !(w.countdown > 0);
@@ -183,15 +157,25 @@
       bind();
       redraw();
     },
-    // Leaving: every march lands, so the country map shows where every soldier is.
-    hide: function (w) { if (win) P.settle(w, win); win = null; setFull(false); },
+    // Leaving: the marches walk on (app/loop.js), and are drawn at every scale.
+    hide: function () { win = null; drag = null; press = null; },
+    // The camera has moved on to another province: the window goes with it.
+    refocus: function (w) {
+      win = P.window(w, w.view.prov);
+      if (ui.sel !== null && !win.inside[ui.sel]) ui.sel = null;
+      if (ui.target !== null && !win.inside[ui.target]) ui.target = null;
+      groundKey = '';
+      redraw();
+    },
+    // A drag from one of your provinces sends soldiers; any other drag moves the map.
+    grabs: function (e) { var id = idAt(e); return id !== null && ownSource(W.get(), id); },
     render: function () { redraw(); },
     tick: function (w, dt) {
       if (!win) return;
       // 3, 2, 1, Go: nothing moves until it is over. A level that has ended stands still.
       if (countdown(w, dt)) return;
       if (!w.over) {
-        P.step(w, win, dt);
+        P.step(w, win, dt * P.pace(w));
         P.aiThink(w, win, dt);
         surT += dt;
         if (surT >= 1) { surT = 0; if (!A.mode.turns && A.surrenderOn() && P.surrender(w).length) W.changed('surrender'); }
@@ -199,7 +183,7 @@
       // The ground and spots every frame; the bar and card a few times a second.
       var key = P.view.groundKey(w, win, ui);
       if (key !== groundKey) { P.view.drawGround(ground, w, win, ui); groundKey = key; }
-      P.view.drawLive(live, w, win, ui);
+      drawMoving(w);
       cardT += dt;
       if (cardT > 0.5) {
         cardT = 0;

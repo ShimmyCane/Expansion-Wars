@@ -33,6 +33,7 @@
     if (!a || a.owner !== owner) return 'Send from one of your own provinces.';
     var why = W.whyNot(w, owner, b);
     if (why) return why;
+    if (w.battle && w.battle.to === from) return 'A battle is being fought there.';
     var path = P.routeTo(w, win, from, to, owner);
     if (!path) return 'No road there through your own provinces.';
     if (path.length > W.CONFIG.MOVE_HOPS) return 'Too far: an army moves up to ' + W.CONFIG.MOVE_HOPS + ' provinces a turn.';
@@ -52,6 +53,7 @@
   P.muster = function (w, owner, id, amount) {
     var p = w.provs[id], n = w.nations[owner];
     if (!p || p.owner !== owner) return 'Pick one of your own provinces.';
+    if (w.battle && w.battle.to === id) return 'A battle is being fought there.';
     if (amount > 0) {
       if (p.musterTurn === w.time.turn) return 'You can muster into this province once a turn.';
       var take = Math.min(amount, Math.floor(n.soldiers));
@@ -69,6 +71,7 @@
   // they start a fight. Land you may no longer enter (a ceasefire): they go home.
   function arrive(w, m) {
     var p = w.provs[m.to];
+    if (w.battle && w.battle.to === p.id) { m.p = 1; return; }   // a battle is being fought there: wait outside until it is over
     m.done = true;
     var friendly = p.owner === m.owner || (p.owner >= 0 && W.rel(w, m.owner, p.owner).ally);
     if (friendly) {
@@ -334,7 +337,7 @@
   function grow(w, win, dt) {
     win.ids.forEach(function (id) {
       var p = w.provs[id];
-      if (p.owner < 0) return;
+      if (p.owner < 0 || (w.battle && w.battle.to === id)) return;
       var n = w.nations[p.owner], cap = K().CAP[p.tier] || 10;
       if (W.CONFIG.POOL === false) {                  // province battles: a province grows its own soldiers, by its grade
         var g = P.grade(w, p), top = P.stat('CAP', g);
@@ -403,7 +406,11 @@
     w.marches = w.marches.filter(function (m) { return !m.done; });
   };
 
-  // Leaving the province: every march finishes at once, so no soldiers are left on a road the country map cannot show.
+  // How fast soldiers march and garrisons grow, for each real second: 1 at the province's own time dilation, and faster or
+  // slower with it as the camera moves out or in, or with ×2.
+  P.pace = function (w) { return W.rateFor(w, w.view.scale) / W.CONFIG.RATE.province; };
+
+  // Every march finishes at once. (The game itself lets them walk on at every scale; this is for tests and tools.)
   P.settle = function (w, win) {
     for (var i = 0; i < 2000 && w.marches.length; i++) P.step(w, win, K().SETTLE_STEP, { grow: false });
     w.marches.forEach(function (m) { w.nations[m.owner].soldiers += m.count; goHome(w, m); });   // anything still out goes home

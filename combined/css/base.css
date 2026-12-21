@@ -76,6 +76,32 @@ main { padding: 0 16px 90px; }
 .mini .focus { stroke: var(--ink); stroke-width: 10; }
 .mini .window { fill: none; stroke: var(--ink); stroke-width: 6; stroke-dasharray: 16 10; }
 
+/* The zoom rail on every map: full screen, + and −, a stop for each scale, and how fast time goes at this depth */
+.rail { pointer-events: none; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rail > button { width: 38px; height: 38px; min-height: 0; padding: 0; font-size: 20px; line-height: 1; opacity: 0.94; }
+/* only its buttons take presses: between them you reach the map */
+.rail button { pointer-events: auto; }
+.rail-track { position: relative; width: 6px; height: 110px; margin: 16px 0; border-radius: 3px; background: var(--ink); }
+.rail-stop { position: absolute; left: 50%; width: 34px; height: 34px; min-height: 0; padding: 0; margin: -17px 0 0 -17px; border-radius: 50%; font-size: 16px; line-height: 1; box-shadow: none; }
+.rail-stop:active { transform: none; box-shadow: none; }
+.rail-stop.here { border-color: var(--ink); border-width: 3px; }
+.rail-stop.live { border-color: var(--war); }
+.rail-thumb { position: absolute; left: -23px; width: 0; height: 0; margin-top: -7px; border: 7px solid transparent; border-left: 10px solid var(--war); border-right: 0; }
+.rail-time { font-size: 12px; font-weight: 700; padding: 2px 6px; border-radius: 8px; background: rgba(255, 255, 255, 0.88); white-space: nowrap; }
+.mini { max-height: 34%; }
+@media (max-width: 560px) {
+  .rail { gap: 3px; right: 5px; }
+  .rail > button { width: 32px; height: 32px; }
+  .rail-track { height: 64px; margin: 13px 0; }
+  .rail-stop { width: 27px; height: 27px; margin: -13px 0 0 -13px; font-size: 13px; }
+}
+/* Full screen, at every scale: the map fills the screen, and the actions stay under it */
+main.full { position: fixed; inset: 0; z-index: 60; background: var(--paper); padding: 8px; }
+main.full .scale-view { display: flex; flex-direction: column; gap: 8px; height: 100%; }
+main.full .scale-view > .card, main.full .log { display: none; }
+main.full .map-wrap { flex: 1; min-height: 0; }
+main.full .map { height: 100%; }
+
 /* Owner colours, the same on every map */
 .o0 { fill: var(--o0); } .o1 { fill: var(--o1); } .o2 { fill: var(--o2); }
 .o3 { fill: var(--o3); } .o4 { fill: var(--o4); } .o5 { fill: var(--o5); }

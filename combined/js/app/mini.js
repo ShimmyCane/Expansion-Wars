@@ -15,7 +15,7 @@
       if (win) D.svg('rect', { x: win.box.x, y: win.box.y, width: win.box.w, height: win.box.h, 'class': 'window' }, svgEl);
     },
     bind: function (svgEl) {
-      svgEl.addEventListener('click', function () { A.scales.go('country'); });
+      if (A.can('country')) svgEl.addEventListener('click', function () { A.scales.go('country'); });
     }
   };
 })();

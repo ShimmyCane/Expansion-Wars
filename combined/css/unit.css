@@ -1,11 +1,36 @@
-/* Expansion Wars (combined) — the battle. The field is drawn in tiles of 20 map units. */
+/* Expansion Wars (combined) — the battle. The field is drawn in tiles of 20 field units. The same drawing is used on its own
+   page (#unit-map) and small, at its place on the country and province maps (.battle-inset). */
 #unit-map { background: #cfe8b8; }
-#unit-map .unit { cursor: pointer; }
-#unit-map .unit .ring { stroke-width: 3; }
-#unit-map .unit.sel .ring { stroke: var(--ink); stroke-width: 6; }
-#unit-map .unit.routing { opacity: 0.55; }
-#unit-map .unit text { pointer-events: none; }
-#unit-map .unit .people { font-size: 12px; font-weight: 800; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 3px; }
-#unit-map .objective { fill: none; stroke: var(--ink); stroke-width: 3; stroke-dasharray: 6 4; pointer-events: none; }
-#unit-map .order { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 6; fill: none; pointer-events: none; }
+.battle-inset { pointer-events: none; }
+.edge { fill: none; stroke: rgba(61, 52, 52, 0.55); stroke-width: 4; stroke-dasharray: 14 8; pointer-events: none; }
+.unit { cursor: pointer; }
+.unit .ring { stroke-width: 3; }
+.unit.sel .ring { stroke: var(--ink); stroke-width: 4; }
+.unit .halo { fill: rgba(255, 255, 255, 0.55); stroke: var(--ally); stroke-width: 3; }
+.unit.hit .ring { stroke: var(--war); }
+.unit.routing { opacity: 0.55; }
+.unit .front { fill: var(--ink); opacity: 0.75; }
+.unit text { pointer-events: none; }
+.unit .people { font-size: 12px; font-weight: 800; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.unit .bar-back { fill: rgba(61, 52, 52, 0.55); }
+.unit .bar-men { fill: #5fc27e; }
+.unit .bar-mood { fill: var(--ally); }
+.unit .bar-mood.low { fill: var(--war); }
+.objective { fill: none; stroke: var(--ink); stroke-width: 3; stroke-dasharray: 6 4; pointer-events: none; }
+.order { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 6 6; fill: none; pointer-events: none; }
+.order.attack { stroke: var(--war); }
+.order-end { fill: rgba(255, 255, 255, 0.7); stroke: var(--ink); stroke-width: 2; pointer-events: none; }
+.reach { fill: rgba(59, 125, 216, 0.06); stroke: var(--ally); stroke-width: 1.5; stroke-dasharray: 4 6; pointer-events: none; }
+.arrow { stroke: var(--ink); stroke-width: 1.6; pointer-events: none; }
+.stone { fill: #6d6758; stroke: var(--ink); pointer-events: none; }
+/* What a drag will do: a box round units, or the way they are sent (red onto an enemy). */
+.box { fill: rgba(59, 125, 216, 0.15); stroke: var(--ally); stroke-width: 2.5; stroke-dasharray: 8 5; pointer-events: none; }
+.sending { fill: none; stroke: var(--ally); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; pointer-events: none; }
+.sending.attack { stroke: var(--war); }
+.aim { fill: none; stroke: var(--war); stroke-width: 4; pointer-events: none; }
+/* Your units on the card: tap one to select it. */
+.roster { display: grid; gap: 4px; }
+.roster button { position: relative; display: flex; justify-content: space-between; gap: 8px; text-align: left; font-size: 13px; padding: 6px 8px 9px; min-height: 36px; box-shadow: none; overflow: hidden; }
+.roster .mood { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--ally); }
+.roster .mood.low { background: var(--war); }
 .result { font-size: 18px; font-weight: 700; }

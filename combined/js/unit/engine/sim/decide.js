@@ -37,6 +37,9 @@
       K.log(st, K.name(u.side) + ' column is caught in an ambush.');
     }
 
+    // A battle with captains: they carry out the orders, and think for themselves (sim/captain.js).
+    if (K.smart(st, u.side)) { K.captain(st, u, dt, hits); return; }
+
     // Orders come first.
     var o = u.order;
     if (o) {
