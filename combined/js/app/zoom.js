@@ -10,6 +10,9 @@
   'use strict';
   var XW = window.XW, A = XW.app, W = XW.world, P = XW.province, D = XW.core, bus = XW.core.bus;
   var MW = 1000, MH = 640, ASPECT = MH / MW;
+  // The soft margin: while a finger or the mouse holds the map, it may be dragged this share of the view's width past its
+  // edges (so the parts under the buttons can be moved out from under them). Let go, and it eases back to the edges.
+  var MARGIN = 0.3;
   var FIELD = XW.unit.FIELD; // how wide a battlefield is, in map units (unit/land.js cuts it from the map)
   var CLOSEST = 22;        // the narrowest view (a fifth of a battlefield)
   // The camera widths at which the scale changes. Out is wider than in, so a small wobble does not flip back and forth.
@@ -82,15 +85,11 @@
     if (!w) return;
     var L = limits(w), h;
     cam.w = clamp(cam.w, L.min, L.max);
-    // Full screen the view takes the screen's shape, so the map fills it (a landscape or tall screen shows more of the map
-    // above and below or to the sides, and the paper colour past its edge). Otherwise the map keeps its own shape.
-    var shape = full() ? screenShape() : ASPECT;
-    h = cam.w * shape;
-    // A battlefield by the coast may stick out of the map a little.
-    var pad = 30 * (1 - cam.w / MW);
+    h = cam.w * shapeOf();
     if (free() || w.view.scale !== 'unit') {
-      cam.x = clamp(cam.x, cam.w / 2 - pad, MW - cam.w / 2 + pad);
-      cam.y = h <= MH ? clamp(cam.y, h / 2 - pad, MH - h / 2 + pad) : MH / 2;
+      var lim = limitsOf(h, MARGIN);
+      cam.x = clamp(cam.x, lim.x[0], lim.x[1]);
+      cam.y = clamp(cam.y, lim.y[0], lim.y[1]);
     }
     w.view.cam = { x: cam.x, y: cam.y, w: cam.w };
     if (free()) w.view.depth = depthOf(cam.w); else delete w.view.depth;
@@ -105,9 +104,32 @@
   }
 
   // The height of the map's box over its width, as the screen has it (the map's own shape when it has no size yet).
+  // Full screen the view takes the screen's shape, so the map fills it (a landscape or tall screen shows more of the map
+  // above and below or to the sides, and the paper colour past its edge). Otherwise the map keeps its own shape.
   function screenShape() {
     var r = svgOf() && svgOf().getBoundingClientRect();
     return r && r.width > 0 && r.height > 0 ? r.height / r.width : ASPECT;
+  }
+  function shapeOf() { return full() ? screenShape() : ASPECT; }
+
+  // Where the centre of the view may be, for a view h high: the map's edges, a battlefield by the coast sticking out a
+  // little, and m (a share of the width) more on every side.
+  function limitsOf(h, m) {
+    var pad = 30 * (1 - cam.w / MW) + m * cam.w;
+    return {
+      x: [cam.w / 2 - pad, MW - cam.w / 2 + pad],
+      y: h <= MH ? [h / 2 - pad, MH - h / 2 + pad] : [MH / 2, MH / 2]
+    };
+  }
+  // At rest the map eases back inside its edges (the soft margin is only for holding it).
+  function settle(dt) {
+    var w = W.get(), h = cam.w * shapeOf();
+    if (!w || (!free() && w.view.scale === 'unit')) return;
+    var lim = limitsOf(h, 0), tx = clamp(cam.x, lim.x[0], lim.x[1]), ty = clamp(cam.y, lim.y[0], lim.y[1]);
+    var k = Math.min(1, dt * 8);
+    if (Math.abs(tx - cam.x) < 0.05 && Math.abs(ty - cam.y) < 0.05) return;
+    cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
+    apply();
   }
 
   // Close up, the spots, roads and lines of the province are drawn finer in map units, so they do not swell up on the screen.
@@ -199,6 +221,7 @@
   function moveBy(a, b) { cam.x += a.x - b.x; cam.y += a.y - b.y; pushAt = null; apply(); }
 
   var down = {}, pan = null, pinch = null, quietUntil = 0;
+  function dragging() { return !!(pan || pinch); }
   function points() { return Object.keys(down).map(function (k) { return down[k]; }); }
   function middle(a, b) { return { clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 }; }
   function gap(a, b) { return Math.max(20, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)); }
@@ -220,7 +243,8 @@
       var list = points();
       if (list.length === 2) {
         pan = null;
-        pinch = { d: gap(list[0], list[1]), at: middle(list[0], list[1]) };
+        // The pinch is made by these two fingers only: any other finger that is down is not counted.
+        pinch = { ids: Object.keys(down).slice(0, 2), d: gap(list[0], list[1]), at: middle(list[0], list[1]) };
         bus.emit('gesture:two');                 // the views drop any drag they had begun
       } else if (list.length === 1 && (e.button === 1 || e.button === 2 || !view().grabs || !view().grabs(e))) {
         pan = { x: e.clientX, y: e.clientY, last: down[e.pointerId], moved: false };
@@ -230,11 +254,12 @@
       if (!down[e.pointerId]) return;
       down[e.pointerId] = { clientX: e.clientX, clientY: e.clientY };
       var list = points();
-      if (pinch && list.length === 2) {
-        var mid = middle(list[0], list[1]), d = gap(list[0], list[1]);
+      if (pinch && !pinch.ids.every(function (id) { return down[id]; })) pinch = null;     // a finger of it has gone
+      if (pinch && pinch.ids.indexOf(String(e.pointerId)) >= 0) {
+        var mid = middle(down[pinch.ids[0]], down[pinch.ids[1]]), d = gap(down[pinch.ids[0]], down[pinch.ids[1]]);
         moveBy(mapPoint(pinch.at), mapPoint(mid));
         zoomAt(mapPoint(mid), pinch.d / d);
-        pinch = { d: d, at: mid };
+        pinch = { ids: pinch.ids, d: d, at: mid };
         quietUntil = Date.now() + 400;
       } else if (pan) {
         if (!pan.moved && Math.hypot(e.clientX - pan.x, e.clientY - pan.y) > 8) pan.moved = true;
@@ -365,7 +390,7 @@
         var bit = push * Math.min(1, dt * 14);
         push -= bit;
         zoomAt(pushAt, Math.exp(bit));
-      }
+      } else if (!dragging()) settle(dt);
       refocusT += dt;
       if (refocusT > 0.2) { refocusT = 0; refocus(); }
     }

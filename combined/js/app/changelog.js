@@ -5,6 +5,13 @@
   var A = window.XW.app;
   A.changelog = [
     {
+      version: '3.2', date: '22 Dec 2026',
+      notes: [
+        'Zoom needs two fingers: a finger on its own only pans. A finger that has lifted no longer takes part in a pinch.',
+        'The map can be dragged a little past its edges, so the parts under the buttons can be moved out from under them. Let go, and it eases back.'
+      ]
+    },
+    {
       version: '3.1', date: '22 Dec 2026',
       notes: [
         'The speed of time is set in ⚙️, from 1/10 to 2 times. It starts at half speed on every scale, battles included.',
