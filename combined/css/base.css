@@ -7,6 +7,7 @@
   --o0: #8fe0bd; --o1: #ff9e87; --o2: #ffd966; --o3: #c3adf0; --o4: #ffc9a8; --o5: #f7b6d2;
   --war: #d1495b; --trade: #2f9e6a; --ally: #3b7dd8; --river: #4aa3df;
   --lake: #8fd3f4; --forest: #8cc084; --mountain: #c9c2b4;
+  --margin: #e6dfcf;   /* the map's margin: outside the world, a shade darker than the card */
 }
 [hidden] { display: none !important; }
 * { box-sizing: border-box; }
@@ -56,7 +57,10 @@ main { padding: 0 16px 90px; }
   .scale-view { grid-template-columns: minmax(0, 1fr); }
   .scale-view > .card { grid-column: 1; grid-row: auto; }
 }
-.map-wrap { position: relative; background: var(--card); border: 2px solid var(--line); border-radius: 16px; overflow: hidden; }
+/* The map's background is the margin outside the world, so it is a shade darker than the world drawn on it */
+.map-wrap { position: relative; background: var(--margin); border: 2px solid var(--line); border-radius: 16px; overflow: hidden; }
+/* The edge of the world (app/zoom.js drawFrame): a thin line over the map, so the margin reads as margin */
+.world-frame { position: absolute; pointer-events: none; box-sizing: border-box; border: 2px dashed rgba(61, 52, 52, 0.55); }
 .map { display: block; width: 100%; height: auto; touch-action: none; }
 .card { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; display: grid; gap: 8px; }
 .card h3 { margin: 0; font-size: 19px; }
