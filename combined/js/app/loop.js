@@ -37,8 +37,9 @@
       var turned = false;
       while (W.turnDue(w)) { C.endTurn(w); turned = true; }
       if (turned) { bus.emit('world:turn', w); W.changed('turn'); A.saveNow('turn'); }
-      // The battle goes on wherever you look, at the pace of the world: as fast as real time up close, ten times that from the country.
-      if (w.battle) XW.unit.run(w, go * rate / W.CONFIG.RATE.unit);
+      // The battle goes on wherever you look, at the pace of the world: as fast as real time up close, four times that from the
+      // country (W.CONFIG.BATTLE_COUNTRY).
+      if (w.battle) XW.unit.run(w, go * rate / W.CONFIG.RATE.unit * (scale === 'country' ? W.CONFIG.BATTLE_COUNTRY : 1));
       A.views[w.view.scale].tick(w, dt);
       glanceT += dt;
       if (glanceT > 0.25) { glanceT = 0; A.glance.clock(w); A.glance.numbers(w); }

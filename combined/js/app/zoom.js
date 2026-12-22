@@ -82,12 +82,15 @@
     if (!w) return;
     var L = limits(w), h;
     cam.w = clamp(cam.w, L.min, L.max);
-    h = cam.w * ASPECT;
+    // Full screen the view takes the screen's shape, so the map fills it (a landscape or tall screen shows more of the map
+    // above and below or to the sides, and the paper colour past its edge). Otherwise the map keeps its own shape.
+    var shape = full() ? screenShape() : ASPECT;
+    h = cam.w * shape;
     // A battlefield by the coast may stick out of the map a little.
     var pad = 30 * (1 - cam.w / MW);
     if (free() || w.view.scale !== 'unit') {
       cam.x = clamp(cam.x, cam.w / 2 - pad, MW - cam.w / 2 + pad);
-      cam.y = clamp(cam.y, h / 2 - pad, MH - h / 2 + pad);
+      cam.y = h <= MH ? clamp(cam.y, h / 2 - pad, MH - h / 2 + pad) : MH / 2;
     }
     w.view.cam = { x: cam.x, y: cam.y, w: cam.w };
     if (free()) w.view.depth = depthOf(cam.w); else delete w.view.depth;
@@ -99,6 +102,12 @@
     svg.style.setProperty('--k', size());
     svg.setAttribute('viewBox', box.map(function (v) { return v.toFixed(3); }).join(' '));
     drawRail(w);
+  }
+
+  // The height of the map's box over its width, as the screen has it (the map's own shape when it has no size yet).
+  function screenShape() {
+    var r = svgOf() && svgOf().getBoundingClientRect();
+    return r && r.width > 0 && r.height > 0 ? r.height / r.width : ASPECT;
   }
 
   // Close up, the spots, roads and lines of the province are drawn finer in map units, so they do not swell up on the screen.
@@ -312,6 +321,7 @@
   function setFull(on, fromBrowser) {
     var main = document.querySelector('main'), btn = rail.querySelector('.rail-full');
     main.classList.toggle('full', on);
+    if (A.views && W.get()) apply();
     btn.textContent = on ? '✕' : '⛶';
     btn.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
     if (fromBrowser) return;
@@ -330,6 +340,8 @@
       bind();
       // Escape leaves it too, where the browser's own full screen is not on (it handles Escape itself).
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && full() && !document.fullscreenElement) setFull(false); });
+      // Turning the screen (or the window) changes its shape: the full-screen map follows.
+      window.addEventListener('resize', function () { if (full() && W.get()) apply(); });
       document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && full()) setFull(false, true); });
     },
     // The camera as the page opens on a scale: where it was, when that still fits the scale.

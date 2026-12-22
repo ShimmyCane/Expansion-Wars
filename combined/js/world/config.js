@@ -9,6 +9,8 @@
     // With these values a country turn lasts 120 s on the country map, 10 minutes in a province, and 20 minutes in a battle.
     TURN: 60,
     RATE: { country: 0.5, province: 0.1, unit: 0.05 },
+    // A battle seen from the country map runs at this share of its pace there (it was ten times real time; now four).
+    BATTLE_COUNTRY: 0.4,
     // ×2 fast-forward on the country and province scales (the button in the top bar).
     FAST: 2,
     // While a fortress is in the province window, province time runs at this share again (more time to react).
