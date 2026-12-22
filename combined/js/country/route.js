@@ -54,6 +54,12 @@
     };
   };
 
+  // Turns an army spends on the road before it fights: it covers MARCH_HOPS steps a turn, so a longer march fights a turn
+  // later for each further MARCH_HOPS steps. Steps of 1 to 3 fight in the turn they are sent.
+  C.marchTurns = function (dist) {
+    return Math.max(0, Math.ceil(dist / K().MARCH_HOPS) - 1);
+  };
+
   // Allies at war with the same target, that can reach it, join an attack as one army.
   C.joiners = function (w, i, j) {
     var out = [];

@@ -21,15 +21,26 @@
     var gCells = D.svg('g', {}, svgEl), gRivers = D.svg('g', {}, svgEl), gBorders = D.svg('g', {}, svgEl);
     var gLines = D.svg('g', {}, svgEl), gIcons = D.svg('g', {}, svgEl), gLabels = D.svg('g', {}, svgEl);
 
+    // The cloud of war: land you cannot see shows no owner, garrison or tower.
+    var seen = C.visibleOf(w, w.you);
+    var unseen = function (p) { return !C.canSee(w, w.you, p, seen); };
+
     w.provs.forEach(function (p) {
-      var cls = 'cell ' + (p.kind === 'terrain' ? 't-' + p.terrain : p.owner >= 0 ? 'o' + p.owner : 'neutral');
+      if (p.kind === 'terrain') {
+        var tp = D.svg('polygon', { points: G.pts(p.cell), 'class': 'cell t-' + p.terrain, 'data-id': p.id }, gCells);
+        D.svg('title', {}, tp).textContent = K.TERRAIN[p.terrain].name + ': ' + K.TERRAIN[p.terrain].note;
+        var c = G.cellCentre(p.cell);
+        D.svgText(gIcons, c.x, c.y, K.TERRAIN[p.terrain].icon, { 'class': 'terrain-icon' });
+        return;
+      }
+      var hidden = unseen(p);
+      var cls = 'cell ' + (hidden ? 'fog' : p.owner >= 0 ? 'o' + p.owner : 'neutral');
       if (ui.prov === p.id) cls += ' sel';
       var poly = D.svg('polygon', { points: G.pts(p.cell), 'class': cls, 'data-id': p.id }, gCells);
       var title = D.svg('title', {}, poly);
-      if (p.kind === 'terrain') {
-        title.textContent = K.TERRAIN[p.terrain].name + ': ' + K.TERRAIN[p.terrain].note;
-        var c = G.cellCentre(p.cell);
-        D.svgText(gIcons, c.x, c.y, K.TERRAIN[p.terrain].icon, { 'class': 'terrain-icon' });
+      if (hidden) {
+        title.textContent = 'Unseen land';
+        D.svgText(gIcons, p.x, p.y - 4, '?', { 'class': 'icon' });
         return;
       }
       title.textContent = W.ownerName(w, p.owner) + ' · ' + W.label(p.tier) + ' · ' + Math.floor(p.gar || 0) + ' stationed · ' +
@@ -43,12 +54,12 @@
     // Rivers follow the borders between provinces.
     XW.unit.riverLines(w).forEach(function (l) { D.svg('line', { x1: l[0].x, y1: l[0].y, x2: l[1].x, y2: l[1].y, 'class': 'river' }, gRivers); });
 
-    // Borders between provinces of different owners.
+    // Borders between provinces of different owners (none drawn into the fog: a border there would show an owner).
     w.provs.forEach(function (p) {
-      if (p.kind === 'terrain') return;
+      if (p.kind === 'terrain' || unseen(p)) return;
       p.adj.forEach(function (q) {
         var Q = w.provs[q];
-        if (q < p.id || Q.kind === 'terrain' || Q.owner === p.owner) return;
+        if (q < p.id || Q.kind === 'terrain' || Q.owner === p.owner || unseen(Q)) return;
         var e = G.sharedEdge(p.cell, Q.cell);
         if (e) D.svg('line', { x1: e.a.x, y1: e.a.y, x2: e.b.x, y2: e.b.y, 'class': 'border' }, gBorders);
       });

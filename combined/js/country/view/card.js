@@ -38,8 +38,10 @@
   // The province you tapped: what it is, and the way into it.
   C.view.provinceCard = function (card, w, p, ui, done) {
     var me = w.nations[w.you];
-    card.appendChild(el('h3', '', cap(W.label(p.tier)) + (p.owner >= 0 ? ' of ' + w.nations[p.owner].name : ' (neutral land)')));
-    card.appendChild(el('p', '', Math.floor(p.gar || 0) + ' soldiers stationed · defence ' + C.featureDef(w, p) + ' · ' + K().FEATURE_NAME[C.feature(w, p)] +
+    var seen = C.canSee(w, w.you, p);
+    card.appendChild(el('h3', '', !seen ? 'Unseen land' : cap(W.label(p.tier)) + (p.owner >= 0 ? ' of ' + w.nations[p.owner].name : ' (neutral land)')));
+    var stationed = seen ? Math.floor(p.gar || 0) + ' soldiers stationed' : 'Its garrison and tower are unknown';
+    card.appendChild(el('p', '', stationed + ' · defence ' + C.featureDef(w, p) + ' · ' + K().FEATURE_NAME[C.feature(w, p)] +
       (p.mount ? ' · mountain slope' : '') + (p.river ? ' · river border' : '') + (p.occ > 0 ? ' · occupied ' + p.occ + ' more turns' : '')));
     if (XW.app.can('province')) card.appendChild(button('🔍 Zoom into this province (real time)', function () { XW.app.scales.go('province', p.id); }, { cls: 'big' }));
     if (p.owner === w.you) {

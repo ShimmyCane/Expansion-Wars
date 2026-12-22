@@ -32,6 +32,7 @@
     }
     if (type === 'attack') {
       if (!r.war) return 'Declare war first.';
+      if ((w.marching || []).some(function (m) { return m.from === i; })) return 'The army is already on the march.';
       if (a.soldiers < 2) return 'No soldiers to send.';
       var R = C.route(w, i, j);
       if (!R) return 'No land route.';

@@ -20,7 +20,7 @@ const ENGINE = [
 const RULES = [
   'core/ns', 'core/rng', 'core/geom', 'core/bus',
   'world/config', 'world/state', 'world/rules', 'world/generals', 'world/clock', 'world/save',
-  'country/config', 'country/query', 'country/route', 'country/build', 'country/diplomacy',
+  'country/config', 'country/query', 'country/sight', 'country/route', 'country/build', 'country/diplomacy',
   'country/war', 'country/economy', 'country/move', 'country/ai', 'country/turn', 'country/mapgen',
   'province/config', 'province/scene', 'province/rules', 'province/split', 'province/ai'
 ].concat(ENGINE).concat(['unit/land', 'unit/bridge']);
