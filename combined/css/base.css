@@ -96,11 +96,16 @@ main { padding: 0 16px 90px; }
   .rail-stop { width: 27px; height: 27px; margin: -13px 0 0 -13px; font-size: 13px; }
 }
 /* Full screen, at every scale: the map fills the screen, and the actions stay under it */
-main.full { position: fixed; inset: 0; z-index: 60; background: var(--paper); padding: 8px; }
-main.full .scale-view { display: flex; flex-direction: column; gap: 8px; height: 100%; }
+/* The edges are set one by one, and the size given too: Safari sizes a fixed box with only `inset` to its content, which
+   left the map in a third of a landscape phone. */
+main.full { position: fixed; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100vh; height: 100dvh; box-sizing: border-box;
+  z-index: 60; background: var(--paper); padding: 8px; overflow: hidden; }
+main.full > * { max-width: none; }
+main.full .scale-view { display: flex; flex-direction: column; align-items: stretch; gap: 8px; height: 100%; width: 100%; }
 main.full .scale-view > .card, main.full .log { display: none; }
 main.full .map-wrap { flex: 1; min-height: 0; }
 main.full .map { height: 100%; }
+main.full .scale-view > .note, main.full .actions .note { display: none; }
 
 /* Owner colours, the same on every map */
 .o0 { fill: var(--o0); } .o1 { fill: var(--o1); } .o2 { fill: var(--o2); }

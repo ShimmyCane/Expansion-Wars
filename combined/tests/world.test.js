@@ -6,6 +6,7 @@ const { load, runner, RULES } = require('./load');
 const t = runner('World');
 function fresh(seed) {
   const ctx = load(RULES);
+  ctx.XW.world.setSpeed(1);   // the rules below are checked at the rates in config; the speed in ⚙️ is tested on its own
   const w = ctx.XW.country.newWorld(seed || 1234);
   return { ctx, XW: ctx.XW, w };
 }
@@ -956,6 +957,22 @@ t.test('a ceasefire holds for its ten turns: nobody can declare war until it run
   assert.strictEqual(r.war, false);
   r.truce = 0;
   assert.strictEqual(C.canDo(w, 'declare', 0, 1), null);
+});
+
+t.test('the speed chosen in ⚙️ slows time on every scale, the battle pace with it', () => {
+  const { XW, localStorage } = load(RULES), W = XW.world, w = XW.country.newWorld(31), C = W.CONFIG;
+  const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, a + ' vs ' + b);
+  assert.strictEqual(W.speed(), 0.5, 'half speed to start');
+  close(W.rateFor(w, 'unit') / C.RATE.unit, 0.5);
+  close(W.rateFor(w, 'country') / C.RATE.country, 0.5);
+  W.advance(w, 10, 'country');
+  close(w.time.t, 2.5);
+  assert.strictEqual(W.setSpeed(0.1), 0.1);
+  close(W.rateFor(w, 'province'), C.RATE.province * 0.1);
+  assert.strictEqual(W.setSpeed(9), 2, 'top of the slider is twice');
+  assert.strictEqual(W.setSpeed(0), 0.1, 'bottom of the slider is a tenth');
+  assert.strictEqual(localStorage.getItem('xw-speed'), '0.1', 'kept on this device');
+  close(W.realTurn('country'), C.TURN / (C.RATE.country * 0.1));
 });
 
 t.test('a battlefield is a piece of the map: its water, mountains, roads and the way the attackers came', () => {

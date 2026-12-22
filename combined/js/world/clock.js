@@ -13,6 +13,23 @@
   // it. A fortress in the province window slows province time, so there is time to react.
   // While the camera is somewhere between two scales (view.depth, set by app/zoom.js: 0 country, 1 province, 2 battle),
   // the rate is in between as well, so time slows down smoothly as you zoom in.
+  // The speed chosen in ⚙️ (from 1/10 to 2 times the rates in config). Kept on this device.
+  var SPEED_KEY = 'xw-speed', speed = null;
+  W.speed = function () {
+    if (speed === null) {
+      var S = cfg().SPEED, v = null;
+      try { v = parseFloat(localStorage.getItem(SPEED_KEY)); } catch (e) { v = null; }
+      speed = isNaN(v) ? S.start : Math.min(S.max, Math.max(S.min, v));
+    }
+    return speed;
+  };
+  W.setSpeed = function (v) {
+    var S = cfg().SPEED;
+    speed = Math.min(S.max, Math.max(S.min, Math.round(v * 10) / 10));
+    try { localStorage.setItem(SPEED_KEY, String(speed)); } catch (e) { /* no storage: the speed holds for this visit */ }
+    return speed;
+  };
+
   W.rateFor = function (w, scale) {
     var rate = cfg().RATE[scale] !== undefined ? cfg().RATE[scale] : 1, z = w.view.depth, near = 1;
     if (z >= 0 && z <= 2) {
@@ -25,7 +42,7 @@
       var p = w.provs[w.view.prov];
       if (p && p.kind === 'province' && p.tier === 'f') rate *= Math.pow(cfg().FORT_DILATION, near);
     }
-    return rate;
+    return rate * W.speed();
   };
 
   // World seconds left in this turn.
@@ -43,6 +60,6 @@
   // Ends the turn now (the Ready button): the clock jumps to the end of the turn.
   W.skipToTurnEnd = function (w) { w.time.t = Math.max(w.time.t, turnEnd(w)); };
 
-  // How long a whole turn takes in real seconds at a scale (for the screen), without the ×2.
-  W.realTurn = function (scale) { return cfg().TURN / (cfg().RATE[scale] || 1); };
+  // How long a whole turn takes in real seconds at a scale (for the screen), without the ×2, at the speed chosen.
+  W.realTurn = function (scale) { return cfg().TURN / ((cfg().RATE[scale] || 1) * W.speed()); };
 })();
