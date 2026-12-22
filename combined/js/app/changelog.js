@@ -5,6 +5,16 @@
   var A = window.XW.app;
   A.changelog = [
     {
+      version: '3.3', date: '22 Dec 2026',
+      notes: [
+        'Every village, town, city and fortress has a tower with a retinue (2, 5, 14 and 40 soldiers). It joins the defence, and it is back every turn.',
+        'A cloud of war: you see your own land, what your settlements and generals reach, and the borders of trade partners. The rest of the map is unseen.',
+        'An army marches up to 3 steps a turn. A longer march takes another turn, and fights when it arrives.',
+        'A lock on the zoom (🔒): pinch and wheel are off, and the buttons on the right still zoom in steps. Dragging still pans.',
+        'The edges of the world show as a frame, and the map can rest in the margin around them.'
+      ]
+    },
+    {
       version: '3.2', date: '22 Dec 2026',
       notes: [
         'Zoom needs two fingers: a finger on its own only pans. A finger that has lifted no longer takes part in a pinch.',
