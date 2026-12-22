@@ -23,12 +23,12 @@
       <thead><tr><th>#</th><th class="num">Score</th><th>Level</th><th class="num">Time</th><th>When</th></tr></thead>
       <tbody></tbody>
     </table>
-    <p id="none" class="empty" hidden>No wins yet. Win a level in the Province game and your score appears here.</p>
+    <p id="none" class="empty" hidden>No wins yet. Win a level in Province battles and your score appears here.</p>
   </main>
   <script>
     (function () {
       'use strict';
-      // The province game keeps its best wins under this key (province/js/store.js, SCORES_KEY).
+      // Province battles keep the best wins under this key (combined/js/app/records.js), as the archived build did.
       var list = [];
       try { list = JSON.parse(localStorage.getItem('xw_scores_v1') || '[]'); } catch (e) { list = []; }
       if (!Array.isArray(list)) list = [];

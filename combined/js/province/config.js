@@ -26,7 +26,11 @@
       DEF: [-0.25, -0.25, -0.125, 0, 0.125, 0.25],
       ROUNDS: [3, 3, 4, 6, 8, 10],
       GROW: [0.25, 0.5, 1, 1.5, 2, 2.5],
-      CAP: [40, 80, 160, 240, 480, 600]
+      CAP: [40, 80, 160, 240, 480, 600],
+      // Attackers for each defender in an even fight: FAIR when it is fought as a battle (tests/unit-fair.js), WAVES by the
+      // rounds below. A fight of yours is weighed so that it comes out as the battle would, less the zoomed-out penalty.
+      FAIR: [1.6, 1.6, 1.8, 1.95, 2.1, 2.3],
+      WAVES: [1.35, 1.35, 1.58, 1.8, 2.07, 2.38]
     },
     // A fight is a few rounds (ROUNDS above). In each round the soldiers each side commits strike in turn: the attackers'
     // first 20%, then the defenders' first 50%, the attackers' next 50%, the defenders' other 50%, and the attackers' last

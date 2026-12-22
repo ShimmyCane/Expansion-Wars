@@ -4,7 +4,7 @@
 // in one go. An upgraded fortress tower in the middle reaches every part (P.towerRange).
 (function () {
   'use strict';
-  var XW = window.XW, P = XW.province, W = XW.world, G = XW.core.geom;
+  var XW = window.XW, P = XW.province, G = XW.core.geom;
   function K() { return P.CONFIG; }
 
   P.splitProvinces = function (w) {

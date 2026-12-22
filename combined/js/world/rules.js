@@ -21,6 +21,15 @@
   // The label with 'a' or 'an': 'a village', 'an empty dot'.
   W.aLabel = function (tier) { var l = W.label(tier); return (/^[aeiou]/.test(l) ? 'an ' : 'a ') + l; };
 
+  // Your side in a fight you do not zoom into counts for this many times its numbers: less the penalty, and swayed by luck and
+  // the difficulty (ZOOM_OUT and DIFFICULTY in country/config.js). 1 in modes where there is nothing to zoom into.
+  W.zoomedOut = function (w) {
+    if (!W.CONFIG.ZOOM) return 1;
+    var C = XW.country.CONFIG, Z = C.ZOOM_OUT, D = C.DIFFICULTY[w.difficulty || 'medium'];
+    var g = Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+    return Math.exp(Z.luck * (D.luck + g)) / Z.need;
+  };
+
   // May owner `a` send soldiers into province p? Into its own land, neutral land, and the land of a nation it is at war with.
   W.mayEnter = function (w, a, p) {
     if (!p || p.kind !== 'province') return false;

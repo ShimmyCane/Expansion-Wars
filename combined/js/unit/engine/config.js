@@ -64,7 +64,7 @@
     CATAPULT_WALLS: 1.5,    // catapults against units on town, wall or gate tiles
     REAR_MUL: 1.3,          // extra damage taken when hit from directly behind
 
-    // People per dot at each battle scale (cavalry and catapults are set in sim.js).
+    // People per dot at each battle scale (cavalry and heavy cavalry get half a grain, catapults a crew of up to four: sim/base.js peopleFor).
     GRAIN: { village: 1, fortress: 20, country: 100 },
     // Battle clock caps, in seconds. To confirm after first games.
     CAP: { village: 120, fortress: 120, country: 300 },
@@ -101,6 +101,7 @@
       f: { label: 'Ford',       speed: 0.8, def: 1.0, noCharge: false },
       b: { label: 'Bridge',     speed: 1.2, def: 1.0, noCharge: true },
       t: { label: 'Town',       speed: 0.8, def: 1.2, noCharge: true },
+      m: { label: 'Mountain',   speed: 0,   def: 1.0, noCharge: true,  impassable: true },
       x: { label: 'Wall',       speed: 0,   def: 1.0, noCharge: true,  impassable: true },
       y: { label: 'Gate',       speed: 0.8, def: 1.2, noCharge: true }
     },
@@ -159,6 +160,55 @@
     // Moving as a team (units with no order): the line (pikemen and swordsmen) keeps within COHESION tiles of its rearmost
     // unit, and ranged units stay BEHIND tiles behind the front of the line until an enemy is in their range.
     TEAM: { line: ['pikemen', 'swordsmen'], cohesion: 2.5, behind: 1.5 },
+    // Captains (sim/captain.js): how a unit weighs its targets and looks after itself. The first block is the worth of a target.
+    CAPTAIN: {
+      matchup: 1.0,         // times the log of what it deals over what it takes
+      travel: 0.35,         // off for each second of walking to reach it
+      weak: 0.8,            // for an enemy that has lost its people, by the share lost
+      shaken: 0.6,          // for an enemy with low morale, by the share gone
+      focus: 0.25,          // for each friend already on it (three at most)
+      stick: 0.5,           // for the target it already has, so it does not dither
+      rescue: 0.7,          // for an enemy in among its side's shooters
+      general: 0.4,         // for the enemy's general
+      exposed: 0.5,         // for an enemy that shows it a side or its back
+      point: 1.0,           // for an enemy standing on an objective
+      holders: 2,           // captains sent to stand on an objective its side does not hold
+      holdFrom: 7,          // ... from this close
+      leadBack: 1.6, leadReach: 2.5,   // how far the general keeps behind the foremost soldiers, and what it goes for from there
+      column: 3, press: 2,  // march in column while the enemy is this far from reaching it; an enemy this close is face to face
+      late: 8,              // seconds of an enemy's hold after which any unit goes to stand in the way
+      contact: 7,          // an enemy this close: form up. Further off: march
+      loose: 12, tight: 2,   // tiles the line may stretch on the march, and near the enemy
+      keep: 5.5,            // the ground a side fights for: this many tiles round the objective
+      gather: 10,           // how far from the middle of a walled place the army gathers before it goes in
+      stray: 10,            // a unit further behind than this is not waited for
+      urgent: 4,            // seconds an enemy may stand on an objective before everyone goes in
+      preyRange: 3,         // an enemy this close to a shooter counts as in among them
+      aggro: 5,             // an attack-move stops to fight enemies within this many tiles
+      guard: 3.5,           // a unit that has done its order fights within this many tiles of the spot
+      walls: 6, post: 8,    // the same for a defender posted inside walls, and in the open
+      sally: 6,             // ... and this much further when it is being hit there
+      surround: 2.5,        // foot soldiers pick a place round the target from this close
+      flank: 1.2,           // tiles they walk further to come at a side (twice that for the rear)
+      stepBack: 2.2,        // shooters step back from slower melee enemies this close
+      withdraw: 28,         // morale under which a unit pulls back to recover ...
+      steady: 55,           // ... until it is back to this
+      safe: 7,              // and how far from the enemy it stops
+      avoid: 3, avoidCost: 6,   // the ground near an enemy that beats it: tiles, and how much longer it seems
+      think: 20             // steps between new looks at where the danger is
+    },
+    // The place fought over on a battlefield cut from the map (engine/land.js), by tier: half its width and height in tiles,
+    // walls and at most how many gates, how many units fit inside, and houses.
+    PLACE: {
+      e: { name: 'the crossroads', hx: 2, hy: 2, walls: false, gates: 0, cap: 0, houses: 0 },
+      v: { name: 'the village', hx: 5, hy: 4, walls: false, gates: 0, cap: 0, houses: 7 },
+      t: { name: 'the town', hx: 5, hy: 4, walls: true, gates: 4, cap: 8, houses: 8 },
+      c: { name: 'the city', hx: 7, hy: 6, walls: true, gates: 4, cap: 10, houses: 18 },
+      f: { name: 'the castle', hx: 6, hy: 6, walls: true, gates: 2, cap: 12, houses: 5 }
+    },
+    // The defender knows the ground: its units strike this many times as hard, and are hurt this many times less, by
+    // the province's tier. node tests/unit-fair.js shows what it comes to in soldiers.
+    HOME: { e: 1, v: 1, t: 1.15, c: 1.35, f: 1.75 },
     // A general is a squad of heavy cavalry (an army of 100 has one, 500 two). Its own units within RADIUS tiles strike MUL
     // times as hard; each of its stars adds STAR to that and to its own strength. If a general is destroyed, every unit
     // of its side loses LOSS morale.
@@ -169,6 +219,8 @@
 
     // Battlefield generator defaults. The setup screen starts from these; the request carries the chosen values.
     GEN: {
+      strength: null,       // how hard each side strikes, [attacker, defender]; null is [1, 1] (unit/bridge.js sets it)
+      cover: null,          // how many times less each side is hurt, the same way
       size: 'large',        // small (one screen) or large (2 x 2 with a mini map)
       gates: 3,             // openings in each settlement wall: 2, 3 or 4
       river: 'bridges',     // none, fords (shallow crossings) or bridges (deep water, bridges only)
@@ -178,6 +230,7 @@
       facing: true,         // units have a front; flanks and rear are exposed (battalions and squads)
       ambush: 'prompt',     // prompt: you choose when a hidden unit strikes. auto: it strikes on its own
       approach: 'mixed',    // where units head by default: flank, centre, base, or mixed ('none' keeps them still)
+      brain: 'basic',       // how units think: basic (the nearest enemy) or captain (sim/captain.js). The world's battles use captain
       woods: true,          // dark woods on both sides (the Woods option)
       walls: true           // settlement walls; off leaves the settlement as open ground with its buildings
     },
@@ -193,7 +246,7 @@
     FOOTPRINT: 0.45,
     // Inside a walled settlement: how many units fit, by settlement. Units beyond that stand outside.
     CAPACITY: { village: 4, town: 8, city: 8, fortress: 12 },
-    // Inside the walls, a unit is sheltered from arrows fired from outside, sees further, and is hidden from outside beyond HIDE.wall.
+    // Inside the walls, a unit is sheltered from arrows fired from outside, sees further, and is hidden from outside beyond WALL.hide.
     WALL: { arrow: 0.5, sight: 3, hide: 2.5 },
 
     // Formations. Each side can arrange up to two groups. A unit's role sets where it stands when the army is arranged.

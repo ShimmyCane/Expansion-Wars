@@ -4,6 +4,7 @@
   'use strict';
   var V4 = window.V4, C = V4.CONFIG, K = V4._ = V4._ || {};
   var DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  var DIRS4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];   // the flow field walks 4-way, in this order
 
   // ---- Movement --------------------------------------------------------------
 
@@ -16,7 +17,7 @@
     d[q[0]] = 0;
     for (var i = 0; i < q.length; i++) {
       var cur = q[i], c = cur % st.cols, r = (cur - c) / st.cols;
-      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (o) {
+      DIRS4.forEach(function (o) {
         var nc = c + o[0], nr = r + o[1];
         if (nc < 0 || nr < 0 || nc >= st.cols || nr >= st.rows) return;
         var n = nr * st.cols + nc;

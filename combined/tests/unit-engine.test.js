@@ -2,7 +2,7 @@
 // No build step and no test framework: plain asserts, exit code 1 on failure.
 'use strict';
 const assert = require('assert');
-const { load, ENGINE } = require('./load');
+const { load, runner, ENGINE } = require('./load');
 const ctx = load(ENGINE);
 const V4 = ctx.V4, C = V4.CONFIG, S = V4.sim;
 
@@ -13,11 +13,8 @@ function blank(req) {
   return st;
 }
 
-let passed = 0, failed = 0;
-function test(name, fn) {
-  try { fn(); passed++; console.log('ok   ' + name); }
-  catch (e) { failed++; console.log('FAIL ' + name + '\n     ' + e.message); }
-}
+const t = runner('Unit engine');
+const test = t.test;
 
 test('same seed gives the same battle', () => {
   const req = V4.sampleRequest({ seed: 42 });
@@ -553,5 +550,84 @@ test('the randomiser never gives a side more than two of one type', () => {
   }
 });
 
-console.log('\n' + passed + ' passed, ' + failed + ' failed');
-process.exit(failed ? 1 : 0);
+// ---- Captains (gen.brain 'captain') -------------------------------------------------------------------------------------
+function captains(more) {
+  const req = V4.sampleRequest({ seed: 9, settlement: 'none', attackerUnits: [], defenderUnits: [] });
+  req.gen = Object.assign({}, req.gen, { brain: 'captain', river: 'none', woods: false, grass: false }, more);
+  return blank(req);
+}
+function run(st, secs, until) {
+  for (let i = 0; i < secs / C.TICK && !(until && until()); i++) { st.done = null; V4.step(st); }
+}
+
+test('a captain told to march goes there and stays, though an enemy is in sight', () => {
+  const st = captains();
+  const u = S.newUnit(st, 0, 'swordsmen', 'engage', 'line', 10, 8, 20);
+  const foe = S.newUnit(st, 1, 'catapults', 'engage', 'line', 20, 24, 20);
+  foe.order = { kind: 'hold' };
+  st.you = 0;
+  assert.ok(V4.issue(st, { kind: 'march', unit: u.id, x: 16, y: 6 }));
+  run(st, 20, () => !u.order);
+  assert.strictEqual(u.order, null, 'the order is done');
+  assert.ok(Math.hypot(u.x - 16, u.y - 6) < 1, 'it is there: ' + u.x + ', ' + u.y);
+  run(st, 5);
+  assert.ok(Math.hypot(u.x - 16, u.y - 6) < 1, 'and guards the spot');
+});
+
+test('an attack-move stops to fight what comes near', () => {
+  const st = captains();
+  const u = S.newUnit(st, 0, 'swordsmen', 'engage', 'line', 10, 8, 20);
+  const foe = S.newUnit(st, 1, 'pikemen', 'engage', 'line', 16, 9, 20);
+  foe.order = { kind: 'hold' };
+  st.you = 0;
+  V4.issue(st, { kind: 'move', unit: u.id, x: 30, y: 8 });
+  run(st, 10);
+  assert.ok(foe.people < 20, 'it struck the enemy on its way');
+});
+
+test('a captain finds the crossing of a river', () => {
+  const st = captains({ river: 'bridges' });
+  const u = S.newUnit(st, 0, 'pikemen', 'engage', 'line', 18, 12, 20);
+  S.newUnit(st, 1, 'catapults', 'engage', 'line', 48, 30, 4).order = { kind: 'hold' };
+  st.you = 0;
+  V4.issue(st, { kind: 'march', unit: u.id, x: 32, y: 12 });
+  const path = V4.plannedPath(st, u).points;
+  assert.ok(path.every(q => V4._.passableAt(st, q.x, q.y)), 'the way it shows never goes through water');
+  run(st, 60, () => !u.order);
+  assert.ok(Math.hypot(u.x - 32, u.y - 12) < 1, 'it got across: ' + u.x + ', ' + u.y);
+});
+
+test('captains change formation, but keep the one you choose until they are let go', () => {
+  const st = captains();
+  const u = S.newUnit(st, 0, 'pikemen', 'engage', 'line', 5, 8, 20);
+  S.newUnit(st, 1, 'catapults', 'engage', 'line', 48, 30, 4).order = { kind: 'hold' };
+  st.you = 0;
+  run(st, 1);
+  assert.strictEqual(u.formation, 'column', 'far from the enemy it marches in column');
+  V4.issue(st, { kind: 'formation', unit: u.id, value: 'shield' });
+  run(st, 1);
+  assert.strictEqual(u.formation, 'shield', 'your choice stands');
+  V4.issue(st, { kind: 'proceed', unit: u.id });
+  run(st, 1);
+  assert.strictEqual(u.formation, 'column', 'the captain decides again');
+});
+
+test('archers scatter, and the general keeps behind its soldiers', () => {
+  const st = captains();
+  const a = S.newUnit(st, 0, 'archers', 'engage', 'line', 16, 16, 20);
+  const p = S.newUnit(st, 0, 'pikemen', 'engage', 'line', 18, 16, 20);
+  const g = S.newUnit(st, 0, 'heavy', 'engage', 'line', 14, 16, 10);
+  g.general = true;
+  const foe = S.newUnit(st, 1, 'pikemen', 'engage', 'line', 27, 16, 20);
+  foe.order = { kind: 'hold' };
+  for (let i = 0; i < 140; i++) { st.done = null; V4.step(st); if (p.state === 'active') assert.ok(g.x <= p.x + 0.6, 'the general is not in front: ' + g.x + ' against ' + p.x); }
+  assert.strictEqual(a.formation, 'scatter');
+});
+
+test('a battle between captains is the same every time', () => {
+  const req = V4.sampleRequest({ seed: 21 });
+  req.gen = Object.assign({}, req.gen, { brain: 'captain' });
+  assert.deepStrictEqual(V4.runAuto(req), V4.runAuto(req));
+});
+
+t.done();

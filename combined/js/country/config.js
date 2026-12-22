@@ -1,4 +1,4 @@
-// Expansion Wars (combined) — every tuned number of the country scale. Ported from the country scale (country/js/country.js).
+// Expansion Wars (combined) — every tuned number of the country scale. Ported from the country scale (archive/country-scale/js/country.js).
 // Tiers and the capture rule are shared by all scales: see world/rules.js.
 (function () {
   'use strict';
@@ -23,11 +23,18 @@
     // Difficulty, chosen when a campaign starts. you / ai: added to the starting stocks. hard: the computer expands as
     // fast as it can, and once there is no land left to claim it goes to war, picking the neighbour it outmatches most
     // (HARD_RATIO) and leaving alone one that is already fighting two or more (no ganging up).
+    // battle: how hard the computer's units strike in a battle you are in (1 is as hard as yours). With your captains left to
+    // themselves you win about 100%, 80% and 50% of fair battles: node tests/unit-fair.js measures it.
+    // luck: the same for fights you leave to themselves, in steps of the luck of a fight (ZOOM_OUT below): 0 is even, 0.84
+    // wins 80 in 100, 4 nearly always.
     DIFFICULTY: {
-      easy: { label: 'Easy', you: { food: 200 }, ai: {}, hard: false, note: 'You start with 200 more food. The computer plays as it always has.' },
-      medium: { label: 'Medium', you: {}, ai: {}, hard: false, note: 'No extra resources for anyone. The computer plays as it always has.' },
-      hard: { label: 'Hard', you: {}, ai: {}, hard: true, note: 'No extra resources. The computer expands as fast as it can, then goes to war strategically.' }
+      easy: { label: 'Easy', luck: 4, battle: 0.25, you: { food: 200 }, ai: {}, hard: false, note: 'You start with 200 more food. You win every fair battle.' },
+      medium: { label: 'Medium', luck: 0.84, battle: 0.69, you: {}, ai: {}, hard: false, note: 'No extra resources for anyone. You win about 8 fair battles in 10.' },
+      hard: { label: 'Hard', luck: 0, battle: 1, you: {}, ai: {}, hard: true, note: 'No extra resources. The computer expands as fast as it can, then goes to war strategically. A fair battle can go either way.' }
     },
+    // A fight of yours you do not zoom into: you need this many times the soldiers a battle takes for the same chance.
+    // luck: how far fortune sways such a fight (the spread of its odds), about as much as battles differ.
+    ZOOM_OUT: { need: 1.25, luck: 0.12 },
     HARD_RATIO: 1.3,
     OFFER_TURNS: 2,                  // a ceasefire offered to you stands for this many turns, then lapses
     MARCH: { food: 0.05, gold: 1 },  // an attack: food per soldier sent, gold per step plus one

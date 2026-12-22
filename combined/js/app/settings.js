@@ -21,7 +21,8 @@
     for (var n = 1; n <= A.modes.unlocked(); n++) {
       (function (level) {
         lines.levels.appendChild(button('Level ' + level, function () {
-          if (level !== (W.get() || {}).level && !window.confirm('Start level ' + level + '? The level you are on is not kept.')) return;
+          var cur = W.get() || {};
+          if (!cur.over && !window.confirm(level === cur.level ? 'Start level ' + level + ' again from the beginning?' : 'Start level ' + level + '? The level you are on is not kept.')) return;
           A.modes.level(level);
           levelButtons();
           worldLine();
@@ -42,7 +43,35 @@
         W.log(cur, 'Difficulty changed to ' + DD[level].label + ' (the computer plays that way from now on).');
         difficultyButtons();
         W.changed('difficulty');
-      }, { pressed: (w.difficulty || 'easy') === level }));
+      }, { pressed: (w.difficulty || 'medium') === level }));
+    });
+  }
+
+  // Saves this version could not read, set aside when the game started (world/save.js): keep a file, open, or remove.
+  function keptSaves() {
+    D.clear(lines.kept);
+    W.keptSaves().forEach(function (s, i) {
+      var row = el('div', 'row');
+      row.appendChild(el('span', 'small', 'Unreadable save ' + (i + 1) + (s.world ? ' (this version can open it)' : '')));
+      if (s.world) row.appendChild(button('Open it', function () {
+        if (!window.confirm('Open this save? It takes the place of the game you are playing.')) return;
+        var w = A.modes.ensure(s.world);
+        W.set(w);
+        A.scales.open(w, w.view.scale);
+        if (W.saveLocal(w)) W.dropKept(s.key);
+        worldLine(); keptSaves();
+      }));
+      row.appendChild(button('Save as a file', function () {
+        var a = el('a'), url = URL.createObjectURL(new Blob([s.text], { type: 'application/json' }));
+        a.href = url; a.download = s.key + '.json';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }));
+      row.appendChild(button('Remove', function () {
+        if (!window.confirm('Remove this save for good?')) return;
+        W.dropKept(s.key); keptSaves();
+      }));
+      lines.kept.appendChild(row);
     });
   }
 
@@ -67,12 +96,18 @@
       sur.appendChild(document.createTextNode(' Surrender: a side outnumbered ' + XW.province.CONFIG.SURRENDER + ' to 1 gives up (you too)'));
       body.appendChild(sur);
     }
-    if (A.mode.turns) {
-      // The difficulty of the world being played. Changing it here changes how the computer plays from now on;
-      // the starting stocks were given when the world began.
-      body.appendChild(el('h3', '', 'Difficulty'));
-      lines.difficulty = el('div', 'row');
-      body.appendChild(lines.difficulty);
+    // The difficulty of the world being played. Changing it here changes how the computer plays from now on, and battles
+    // that have not started; the starting stocks were given when the world began.
+    body.appendChild(el('h3', '', 'Difficulty'));
+    lines.difficulty = el('div', 'row');
+    body.appendChild(lines.difficulty);
+    if (A.can('unit')) {
+      var three = el('label', 'check'), tick = el('input');
+      tick.type = 'checkbox'; tick.checked = XW.unit.view3d.on();
+      tick.addEventListener('change', function () { XW.unit.view3d.change(tick.checked); });
+      three.appendChild(tick);
+      three.appendChild(document.createTextNode(' 3D battlefield (turn it off if battles run slowly)'));
+      body.appendChild(three);
     }
     body.appendChild(el('h3', '', 'World'));
     lines.world = el('p', 'small');
@@ -111,6 +146,9 @@
       }).catch(function (err) { lines.cloud.textContent = 'Could not load: ' + (err && err.message ? err.message : err); });
     }));
     body.appendChild(srow);
+    lines.kept = el('div');
+    body.appendChild(lines.kept);
+    keptSaves();
 
     body.appendChild(el('h3', '', 'Time'));
     var R = W.CONFIG.RATE;

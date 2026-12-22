@@ -38,7 +38,6 @@
         <div id="province-count" class="count" hidden></div>
         <svg id="province-mini" class="mini" viewBox="0 0 1000 640" aria-label="The whole country"></svg>
         <button id="province-mini-toggle" class="mini-toggle" type="button" aria-label="Hide the mini map">◀</button>
-        <button id="province-full" class="full-btn" type="button" aria-label="Full screen">⛶</button>
         <div id="province-pop" class="pop" aria-label="Soldiers by nation"></div>
       </div>
       <div id="province-bar" class="actions"></div>
@@ -63,7 +62,7 @@
   </section>
 
   <!-- Load order: core, the world, each scale's rules, the battle engine, the views, then the app. tests/load.js lists the
-       same rule files in the same order. -->
+       same rule files in the same order, except world/cloud.js (the family database, which the tests do not load). -->
   <script src="../shared/config.js"></script>
   <script src="../shared/notes.js"></script>
 
@@ -101,10 +100,12 @@
 
   <script src="js/unit/engine/config.js"></script>
   <script src="js/unit/engine/field.js"></script>
+  <script src="js/unit/engine/land.js"></script>
   <script src="js/unit/engine/sim/base.js"></script>
   <script src="js/unit/engine/sim/vision.js"></script>
   <script src="js/unit/engine/sim/move.js"></script>
   <script src="js/unit/engine/sim/combat.js"></script>
+  <script src="js/unit/engine/sim/captain.js"></script>
   <script src="js/unit/engine/sim/decide.js"></script>
   <script src="js/unit/engine/sim/damage.js"></script>
   <script src="js/unit/engine/sim/objectives.js"></script>
@@ -115,6 +116,7 @@
   <script src="js/unit/engine/sim/result.js"></script>
   <script src="js/unit/engine/insignia.js"></script>
   <script src="js/unit/engine/contract.js"></script>
+  <script src="js/unit/land.js"></script>
   <script src="js/unit/bridge.js"></script>
 
   <script src="js/app/glance.js"></script>
@@ -127,9 +129,14 @@
   <script src="js/province/view/view.js"></script>
   <script src="js/unit/view/map.js"></script>
   <script src="js/unit/view/bar.js"></script>
+  <script src="js/unit/view/scene.js"></script>
+  <script src="js/unit/view/troops.js"></script>
+  <script src="js/unit/view/three.js"></script>
   <script src="js/unit/view/view.js"></script>
+  <script src="js/app/zoom.js"></script>
   <script src="js/app/scales.js"></script>
   <script src="js/app/modes.js"></script>
+  <script src="js/app/records.js"></script>
   <script src="js/app/settings.js"></script>
   <script src="js/app/loop.js"></script>
   <script src="js/app/main.js"></script>

@@ -5,6 +5,16 @@
   var XW = window.XW, C = XW.country, W = XW.world, D = XW.core, G = XW.core.geom;
   C.view = C.view || {};
 
+  // What moves on the country map: soldiers on the road, and the battle being fought, at its place.
+  C.view.drawLive = function (layer, w) {
+    D.clear(layer);
+    w.marches.forEach(function (m) {
+      var at = XW.province.marchAt(w, m);
+      D.svg('circle', { cx: at.x, cy: at.y, r: 5, 'class': 'march o' + m.owner }, layer);
+    });
+    XW.unit.view.inset(layer, w);
+  };
+
   C.view.drawMap = function (svgEl, w, ui) {
     var K = C.CONFIG;
     D.clear(svgEl);
@@ -31,19 +41,7 @@
     });
 
     // Rivers follow the borders between provinces.
-    w.rivers.forEach(function (path) {
-      var edges = [];
-      for (var s = 0; s < path.length - 1; s++) {
-        var e = G.sharedEdge(w.provs[path[s]].cell, w.provs[path[s + 1]].cell);
-        edges.push(e);
-        if (e) D.svg('line', { x1: e.a.x, y1: e.a.y, x2: e.b.x, y2: e.b.y, 'class': 'river' }, gRivers);
-      }
-      for (var m = 1; m < path.length - 1; m++) {
-        if (!edges[m - 1] || !edges[m]) continue;
-        var arc = G.borderArc(w.provs[path[m]].cell, edges[m - 1], edges[m]);
-        if (arc.length > 1) D.svg('polyline', { points: G.pts(arc), 'class': 'river' }, gRivers);
-      }
-    });
+    XW.unit.riverLines(w).forEach(function (l) { D.svg('line', { x1: l[0].x, y1: l[0].y, x2: l[1].x, y2: l[1].y, 'class': 'river' }, gRivers); });
 
     // Borders between provinces of different owners.
     w.provs.forEach(function (p) {

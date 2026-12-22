@@ -60,9 +60,10 @@
     // The computer plays every team that is not the player's.
     for (t = 0; t < teams; t++) {
       if (t === you) continue;
-      if (t === 1) { if (req.defender.ai !== false) K.planDefender(st); else K.marchOn(st, 1); }
-      else K.marchOn(st, t);
+      if (t === 1) { if (req.defender.ai !== false && !(K.smart(st, 1) && !field.interior)) K.planDefender(st); else if (!K.smart(st, 1)) K.marchOn(st, 1); }
+      else if (!K.smart(st, t)) K.marchOn(st, t);   // captains find their own way to the objective
     }
+    if (field.land) st.units.forEach(function (u) { var f = K.forward(st, u.side); u.dir = Math.atan2(f.y, f.x); });
     K.computeVision(st);
     K.checkEnd(st);
     return st;
@@ -76,6 +77,8 @@
     K.updateBell(st);
     K.updateReinforce(st, TICK);
     K.computeVision(st);   // what each side can see now, before anyone acts
+
+    K.captainStep(st);
 
     // Units act in a random order each tick (seeded), so no side always moves first.
     var order = st.units.slice();
@@ -103,8 +106,9 @@
   // Player commands. Each accepted command is recorded with the tick it was given on, so a replay can apply it at the same moment.
   //   place      (before the battle) move one of your units within your deployment box
   //   move       attack move to a point (a route of one point)
+  //   march      go to a point and guard it, without stopping to fight on the way
   //   rush       rush move to a point, ignoring enemies on the way
-  //   route      a route through several points: { points, mode: 'move' | 'rush' }
+  //   route      a route through several points: { points, mode: 'move' | 'march' | 'rush' }
   //   attack     attack a named enemy unit
   //   strike     a hidden unit strikes now (only when it has offered the strike)
   //   hold, strategy, formation, proceed, surrender

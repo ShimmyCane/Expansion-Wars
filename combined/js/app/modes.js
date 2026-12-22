@@ -61,8 +61,10 @@
     W.CONFIG.RINGS = A.mode.rings || DEFAULT_RINGS;
     W.CONFIG.FIGHT_MODEL = A.mode.fights || 'waves';           // every mode fights in waves
     W.CONFIG.FIGHT_SECONDS = A.mode.seconds || DEFAULT_SECONDS; // ... a round every 3 real seconds, or 1 in province battles
+    W.CONFIG.ZOOM = A.mode.scales.length > 1 && A.mode.scales.indexOf('unit') >= 0;   // fights left to themselves cost you more
     W.CONFIG.POOL = A.mode.pool !== false;                // province battles: no field army, provinces grow their own soldiers
     W.CONFIG.MOVE_HOPS = A.mode.hops || DEFAULT_HOPS;     // ... and soldiers go as far as your roads reach
+    if (typeof document !== 'undefined') document.title = 'Expansion Wars — ' + A.mode.title;   // index.html says Campaign
     return A.mode;
   };
   A.useMode(A.modeFor(typeof location !== 'undefined' ? location.search : '').id);
@@ -229,22 +231,21 @@
   // starting stocks and how the computer plays (country/config.js DIFFICULTY).
   A.modes.pickDifficulty = function (w) {
     if (!A.mode.turns || typeof document === 'undefined' || w.difficulty) return;
-    var D = C.CONFIG.DIFFICULTY, box = D_el('div', 'overlay'), card = D_el('div', 'overlay-card');
-    card.appendChild(D_el('h2', '', 'Choose a difficulty'));
-    Object.keys(D).forEach(function (level) {
-      var b = XW.core.button(D[level].label, function () {
+    var DIFF = C.CONFIG.DIFFICULTY, box = D.el('div', 'overlay'), card = D.el('div', 'overlay-card');
+    card.appendChild(D.el('h2', '', 'Choose a difficulty'));
+    Object.keys(DIFF).forEach(function (level) {
+      var b = D.button(DIFF[level].label, function () {
         C.applyDifficulty(w, level);
         box.parentNode.removeChild(box);
         W.changed('difficulty');
         A.saveNow('button');
       }, { cls: 'big' });
       card.appendChild(b);
-      card.appendChild(D_el('p', 'small', D[level].note));
+      card.appendChild(D.el('p', 'small', DIFF[level].note));
     });
     box.appendChild(card);
     document.body.appendChild(box);
   };
-  function D_el(tag, cls, text) { return XW.core.el(tag, cls, text); }
 
   // The line in ⚙️ and the notes page name.
   A.describeMode = function () { return 'Expansion Wars ' + A.VERSION + ' · ' + A.mode.title; };

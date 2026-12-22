@@ -4,7 +4,7 @@
   'use strict';
   var XW = window.XW, P = XW.province, W = XW.world, D = XW.core, G = XW.core.geom;
   P.view = P.view || {};
-  var R = 11;   // spot radius, in map units
+  var SPOT = 11;   // spot radius, in map units
 
   // The window's box widened to the country map's shape, so the close-up keeps the same frame.
   P.view.frame = function (win) {
@@ -31,12 +31,7 @@
         D.svgText(layer, c.x, c.y, XW.country.CONFIG.TERRAIN[p.terrain].icon, { 'class': 'terrain-icon', 'font-size': 16 });
       }
     });
-    w.rivers.forEach(function (path) {
-      for (var s = 0; s < path.length - 1; s++) {
-        var e = G.sharedEdge(w.provs[path[s]].cell, w.provs[path[s + 1]].cell);
-        if (e) D.svg('line', { x1: e.a.x, y1: e.a.y, x2: e.b.x, y2: e.b.y, 'class': 'river' }, layer);
-      }
-    });
+    XW.unit.riverLines(w).forEach(function (l) { D.svg('line', { x1: l[0].x, y1: l[0].y, x2: l[1].x, y2: l[1].y, 'class': 'river' }, layer); });
     win.ids.forEach(function (id) {
       var p = w.provs[id];
       p.adj.forEach(function (q) {
@@ -62,6 +57,7 @@
   };
 
   P.view.drawLive = function (layer, w, win, ui) {
+    var k = XW.app.zoom.size(), R = SPOT * k;
     D.clear(layer);
     win.ids.forEach(function (id) {
       var p = w.provs[id], cls = 'spot ' + (p.owner >= 0 ? 'o' + p.owner : 'neutral');
@@ -70,17 +66,17 @@
       if (id === ui.target) cls += ' target';
       D.svg('circle', { cx: p.x, cy: p.y, r: R, 'class': cls, 'data-id': id }, layer);
       // A fight is ringed in red dashes where it can be joined as a battle; where it cannot, a quiet thin ring.
-      if (p.fight) D.svg('circle', { cx: p.x, cy: p.y, r: R + 5, 'class': 'fight' + (XW.app.can('unit') ? '' : ' quiet') }, layer);
-      if (p.tier !== 'e') D.svgText(layer, p.x, p.y - 1, W.TIERS[p.tier].icon, { 'class': 'spot-icon', 'font-size': 12 });
-      if (p.up) D.svgText(layer, p.x + R - 1, p.y - R + 2, '⬆', { 'class': 'spot-up', 'font-size': 7 });
-      if (p.gens && p.gens.length) D.svgText(layer, p.x - R + 1, p.y - R + 2, W.genText(w, p.gens), { 'class': 'spot-gen', 'font-size': 7 });
-      D.svgText(layer, p.x, p.y + R + 5, String(Math.floor(p.gar || 0)), { 'class': 'spot-count', 'font-size': 9 });
+      if (p.fight) D.svg('circle', { cx: p.x, cy: p.y, r: R + 5 * k, 'class': 'fight' + (XW.app.can('unit') ? '' : ' quiet') }, layer);
+      if (p.tier !== 'e') D.svgText(layer, p.x, p.y - k, W.TIERS[p.tier].icon, { 'class': 'spot-icon', 'font-size': 12 * k });
+      if (p.up) D.svgText(layer, p.x + R - k, p.y - R + 2 * k, '⬆', { 'class': 'spot-up', 'font-size': 7 * k });
+      if (p.gens && p.gens.length) D.svgText(layer, p.x - R + k, p.y - R + 2 * k, W.genText(w, p.gens), { 'class': 'spot-gen', 'font-size': 7 * k });
+      D.svgText(layer, p.x, p.y + R + 5 * k, String(Math.floor(p.gar || 0)), { 'class': 'spot-count', 'font-size': 9 * k });
     });
     w.marches.forEach(function (m) {
       var at = P.marchAt(w, m), g = D.svg('g', { 'class': 'march' }, layer);
-      D.svg('circle', { cx: at.x, cy: at.y, r: 6, 'class': 'o' + m.owner }, g);
-      D.svgText(g, at.x, at.y, String(Math.ceil(m.count)), { 'font-size': 6 });
-      if (m.gens && m.gens.length) D.svgText(g, at.x + 7, at.y - 6, '⭐', { 'font-size': 6 });
+      D.svg('circle', { cx: at.x, cy: at.y, r: 6 * k, 'class': 'o' + m.owner }, g);
+      D.svgText(g, at.x, at.y, String(Math.ceil(m.count)), { 'font-size': 6 * k });
+      if (m.gens && m.gens.length) D.svgText(g, at.x + 7 * k, at.y - 6 * k, '⭐', { 'font-size': 6 * k });
     });
   };
 })();

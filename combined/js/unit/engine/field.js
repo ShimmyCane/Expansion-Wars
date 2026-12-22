@@ -25,6 +25,7 @@
 
   // The ground has its own seed (req.geoSeed), so a new geography keeps the armies and orders.
   V4.buildField = function (req) {
+    if (req.land) return V4.landField(req);          // cut from the map (land.js)
     var rng = V4.rng(req.geoSeed || req.seed || 1);
     var gen = V4.genOf(req);
     var size = C.SIZE[gen.size] || C.SIZE.small;
@@ -82,7 +83,8 @@
 
     // Road: straight along the centre row from the attacker's edge to the settlement's west gate (or the flag).
     var flagX = Math.floor(COLS / 2), flagY = Math.floor(ROWS / 2);
-    var roadEnd = settlement === 'none' ? flagX - 2 : sx - hx;
+    // Captains make good use of a road (gen.brain), so in their open battles it runs on to the defender's edge as well.
+    var roadEnd = settlement !== 'none' ? sx - hx : gen.brain === 'captain' ? COLS - 1 : flagX - 2;
     if (gen.roads) {
       for (x = 0; x <= roadEnd; x++) {
         var c = get(x, sy);

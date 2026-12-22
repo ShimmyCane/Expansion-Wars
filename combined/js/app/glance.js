@@ -34,8 +34,8 @@
     }
     var left = W.turnLeft(w) / rate;   // real seconds left at this scale
     var text = w.over === 'won' ? 'You win!' : w.over === 'lost' ? 'Your nation has fallen.'
-      : A.mode.turns ? 'Turn ' + w.time.turn + ' · ' + fmt(left) + ' left' + (base < 1 || w.view.fast ? ' · time ×' + +(rate / 1).toFixed(3) : '')
-      : scale === 'unit' ? '⚔️ One battle · time ×' + +(rate / 1).toFixed(3)
+      : A.mode.turns ? 'Turn ' + w.time.turn + ' · ' + fmt(left) + ' left' + (base < 1 || w.view.fast ? ' · time ×' + +rate.toFixed(3) : '')
+      : scale === 'unit' ? '⚔️ One battle · time ×' + +rate.toFixed(3)
       : A.modes.levelLine(w) + (w.view.fast ? ' · ×2' : '');
     D.$('clock').textContent = text;
     var ready = D.$('ready');
@@ -91,7 +91,7 @@
   A.toast = function (text) {
     if (!text) return;
     var t = document.querySelector('.toast');
-    if (!t) { t = D.el('div', 'toast'); document.body.appendChild(t); }
+    if (!t) { t = D.el('div', 'toast'); (document.querySelector('main') || document.body).appendChild(t); }   // in main, so full screen shows it too
     t.textContent = text;
     t.hidden = false;
     clearTimeout(toastTimer);

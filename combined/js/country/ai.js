@@ -24,7 +24,7 @@
     var best = null;
     a.nb.forEach(function (id) {
       var b = w.nations[id];
-      if (!b.alive || W.rel(w, a.id, id).war || W.rel(w, a.id, id).ally) return;
+      if (C.canDo(w, 'declare', a.id, id) || W.rel(w, a.id, id).ally) return;
       var fighting = C.alive(w).filter(function (k) { return k.id !== b.id && W.rel(w, k.id, b.id).war; }).length;
       if (fighting >= 2) return;
       var ratio = C.power(w, a) / Math.max(1, C.power(w, b));
@@ -75,7 +75,7 @@
         // neighbour's power has been falling over the last turn (a weak opponent in decline). Neutrals need double.
         var prey = a.nb.map(function (id) { return w.nations[id]; }).filter(function (b) {
           var falling = b.powerOld !== undefined && b.powerNow < b.powerOld;
-          return b.alive && !W.rel(w, a.id, b.id).war && falling &&
+          return !C.canDo(w, 'declare', a.id, b.id) && falling &&
             C.power(w, a) >= (a.neutral ? 2 : K().DECLARE_RATIO) * C.power(w, b);
         });
         if (prey.length) w.queue.push({ type: 'declare', from: a.id, to: prey[0].id });
@@ -158,7 +158,7 @@
       var prey = null;
       n.nb.forEach(function (id) {
         var b = w.nations[id];
-        if (!b.alive || W.rel(w, n.id, id).war || !strikes(n, b)) return;
+        if (C.canDo(w, 'declare', n.id, id) || !strikes(n, b)) return;
         if (!prey || b.soldiers < prey.soldiers) prey = b;
       });
       if (prey && !C.atWar(w, n.id)) {

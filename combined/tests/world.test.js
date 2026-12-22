@@ -106,16 +106,14 @@ t.test('a march into neutral land takes it, and the country map shows the new ow
 
 t.test('a march into a nation you are at peace with is refused', () => {
   const { XW, w } = fresh(31);
-  let found = null;
-  w.provs.forEach(p => {
-    if (found || p.owner !== w.you) return;
-    const q = p.adj.map(id => w.provs[id]).find(x => x.kind === 'province' && x.owner > 0);
-    if (q) found = { mine: p, target: q };
-  });
-  if (!found) return;   // this seed has no nation next to yours yet: nothing to check
-  const win = XW.province.window(w, found.mine.id);
-  const err = XW.province.send(w, win, w.you, found.mine.id, found.target.id, 50);
-  assert.ok(/peace/.test(err), err);
+  // Seed 31 has no nation next to yours, so put Oakfield (1, at peace with you) on one of your border provinces.
+  const mine = w.provs.find(p => p.kind === 'province' && p.owner === w.you);
+  const target = w.provs[mine.adj.find(id => w.provs[id].kind === 'province')];
+  target.owner = 1;
+  XW.world.rel(w, w.you, 1).war = false;
+  const win = XW.province.window(w, mine.id);
+  const err = XW.province.send(w, win, w.you, mine.id, target.id, 50);
+  assert.ok(/peace/.test(err), 'refused for peace, got: ' + err);
 });
 
 t.test('leaving the province lands every march at once', () => {
@@ -446,18 +444,16 @@ t.test('the tower upgrade costs gold and stone, and marks the tower upgraded', (
 t.test('garrisons drift to the border continuously, in peace and in war', () => {
   const { XW, w } = fresh(31);
   const n = w.nations[w.you];
-  const isBorder = p => p.adj.some(q => w.provs[q].kind === 'province' && w.provs[q].owner !== n.id);
   const inner = w.provs.find(p => p.kind === 'province' && p.owner === n.id);
   inner.adj.forEach(id => { if (w.provs[id].kind === 'province') w.provs[id].owner = n.id; });
   const edge = w.provs[inner.adj.find(id => w.provs[id].kind === 'province')];
   const far = edge.adj.map(id => w.provs[id]).find(Q => Q.kind === 'province' && Q.id !== inner.id && Q.owner === n.id && inner.adj.indexOf(Q.id) < 0);
-  if (!far) return;
+  assert.ok(far, 'a province of yours beyond the edge, so the interior is not on the border');
   far.owner = 1;
   inner.gar = 40;
   const before = inner.gar;
   XW.country.migrate(w, XW.world.CONFIG.MIGRATE_EVERY);
   assert.ok(inner.gar < before, 'the interior garrison drifted out after one step, with no war and no turn');
-  assert.ok(isBorder(edge) || true);
 });
 
 t.test('a fight ticker says who is fighting and when the next round is', () => {
@@ -492,14 +488,26 @@ t.test('the computer offers peace; the war goes on until you accept', () => {
   const r = XW.world.rel(w, w.you, other.id);
   r.war = true; r.warSince = 1; r.rep = 50;
   w.time.turn = 10;
+  // Only the two of you, and no army to attack with: nobody can conquer the other side during the turn, which would end the war.
+  w.nations.forEach(n => { if (n.id !== w.you && n.id !== other.id) n.alive = false; });
+  other.soldiers = 1;
   XW.country.offerCeasefire(w, other.id, w.you);
   XW.country.endTurn(w);
   assert.ok(XW.world.rel(w, w.you, other.id).war, 'still at war without your acceptance');
   const o = w.offers.find(x => x.from === other.id);
-  if (o) {
-    assert.strictEqual(XW.country.acceptOffer(w, o), null);
-    assert.strictEqual(XW.world.rel(w, w.you, other.id).war, false, 'accepting ends the war');
-  }
+  assert.ok(o, 'the offer still stands');
+  assert.strictEqual(XW.country.acceptOffer(w, o), null);
+  assert.strictEqual(XW.world.rel(w, w.you, other.id).war, false, 'accepting ends the war');
+});
+
+t.test('a nation that falls takes its peace offer with it', () => {
+  const { XW, w } = fresh(31);
+  const other = w.nations.find(n => n.id !== w.you && n.alive);
+  XW.world.rel(w, w.you, other.id).war = true;
+  XW.country.offerCeasefire(w, other.id, w.you);
+  w.provs.forEach(p => { if (p.owner === other.id) p.owner = -1; });
+  XW.country.checkFallen(w);
+  assert.strictEqual(w.offers.length, 0);
 });
 
 t.test('your ceasefire is accepted only when the other side is the weaker one', () => {
@@ -858,6 +866,177 @@ t.test('taking the last province of the last opponent wins', () => {
   target.fight = { owner: w.you, count: 50, from: from.id, t: 0, rounds: 0 };
   for (let i = 0; i < 50 && target.fight; i++) XW.province.fights(w, XW.world.CONFIG.FIGHT_ROUND);
   assert.strictEqual(w.over, 'won');
+});
+
+// ---- Zoom, and the battle that goes on at every scale -------------------------------------------------------------------
+t.test('time slows down smoothly as the camera goes in, and meets each scale exactly', () => {
+  const { XW, w } = fresh();
+  const R = XW.world.CONFIG.RATE;
+  w.view.prov = w.provs.find(p => p.kind === 'province' && p.tier !== 'f').id;
+  const at = d => { w.view.depth = d; return XW.world.rateFor(w, d < 0.5 ? 'country' : d < 1.5 ? 'province' : 'unit'); };
+  [[0, R.country], [1, R.province], [2, R.unit]].forEach(([d, r]) => assert.ok(Math.abs(at(d) - r) < 1e-12, 'depth ' + d));
+  let last = Infinity;
+  for (let d = 0; d <= 2.0001; d += 0.05) {
+    const r = at(Math.min(2, d));
+    assert.ok(r <= last + 1e-12, 'never faster on the way in');
+    assert.ok(last === Infinity || last / r < 1.2, 'no jump at depth ' + d.toFixed(2));
+    last = r;
+  }
+});
+
+function openBattle(att, def) {
+  const f = fresh(31), pair = neutralNextToYou(f.w);
+  pair.mine.gar = att; pair.target.gar = def;
+  assert.strictEqual(f.XW.unit.start(f.w, f.XW.province.window(f.w, pair.mine.id), pair.mine.id, pair.target.id, 100), null);
+  return Object.assign(f, { pair });
+}
+
+t.test('a battle runs on its own, and its result lands in the world once', () => {
+  const { XW, w, pair } = openBattle(60, 30);
+  let ends = 0;
+  XW.core.bus.on('battle:end', () => ends++);
+  for (let i = 0; i < 4000 && w.battle; i++) XW.unit.run(w, 0.1);
+  assert.strictEqual(w.battle, null);
+  assert.strictEqual(ends, 1);
+  assert.strictEqual(w.battles.length, 1);
+  const b = w.battles[0];
+  if (b.winner === 'attacker') assert.strictEqual(Math.floor(pair.target.gar), b.left.attacker);
+  else { assert.strictEqual(pair.target.gar, b.left.defender); assert.strictEqual(pair.mine.gar, b.left.attacker); }
+});
+
+t.test('a battle left running and saved goes on from the same place', () => {
+  const { XW, w } = openBattle(60, 50);
+  XW.unit.run(w, 8);
+  const again = JSON.parse(JSON.stringify(w));
+  const snap = st => JSON.stringify(st.units.map(u => [u.id, u.x, u.y, u.people, u.state, u.formation]));
+  const before = snap(XW.unit.live(w));
+  assert.strictEqual(snap(XW.unit.live(again)), before);
+});
+
+t.test('soldiers who come to a province with a battle on it wait until it is over', () => {
+  const { XW, w, pair } = openBattle(60, 30);
+  w.marches.push({ id: 999, owner: w.you, from: pair.mine.id, to: pair.target.id, count: 25, p: 0.99, route: [], gens: [] });
+  const none = { ids: [], inside: {} };
+  for (let i = 0; i < 100; i++) XW.province.step(w, none, 0.1, { grow: false });
+  assert.strictEqual(w.marches.length, 1, 'still outside');
+  assert.ok(!pair.target.fight, 'no second fight on the province');
+  XW.unit.close(w);
+  XW.province.step(w, none, 0.1, { grow: false });
+  assert.strictEqual(w.marches.length, 0, 'they go in when it is over');
+  assert.ok(pair.target.fight || pair.target.owner === w.you);
+});
+
+t.test('a save that cannot be read is set aside, never written over', () => {
+  const { XW, localStorage } = load(RULES), W = XW.world, KEY = W.CONFIG.SAVE_KEY, w = XW.country.newWorld(31);
+  const newer = JSON.stringify(Object.assign({}, w, { v: 999 }));
+  [newer, '{broken'].forEach((raw, i) => {
+    localStorage.setItem(KEY, raw);
+    assert.strictEqual(W.loadLocal(), null);
+    assert.strictEqual(W.unread, 'kept');
+    assert.ok(W.saveLocal(w));
+    assert.strictEqual(W.keptSaves()[i].text, raw);
+  });
+  assert.ok(W.loadLocal(), 'the good save opens');
+  assert.strictEqual(W.unread, '');
+  // No room for one more: the unreadable save stays where it is, and nothing is saved over it.
+  for (let i = 0; i < 3; i++) { localStorage.setItem(KEY, 'bad' + i); W.loadLocal(); }
+  localStorage.setItem(KEY, 'the sixth');
+  W.loadLocal();
+  assert.strictEqual(W.unread, 'blocked');
+  assert.strictEqual(W.saveLocal(w), false);
+  assert.strictEqual(localStorage.getItem(KEY), 'the sixth');
+});
+
+t.test('a ceasefire holds for its ten turns: nobody can declare war until it runs out', () => {
+  const { XW } = load(RULES), C = XW.country, w = C.newWorld(31), r = XW.world.rel(w, 0, 1);
+  r.war = true;
+  C.makePeace(w, 0, 1);
+  assert.ok(/10 more turns/.test(C.canDo(w, 'declare', 0, 1)));
+  C.applyDiplomacy(w, { type: 'declare', from: 1, to: 0 });
+  assert.strictEqual(r.war, false);
+  r.truce = 0;
+  assert.strictEqual(C.canDo(w, 'declare', 0, 1), null);
+});
+
+t.test('a battlefield is a piece of the map: its water, mountains, roads and the way the attackers came', () => {
+  const { XW, V4 } = load(RULES);
+  const C = V4.CONFIG, seen = {};
+  [31, 12].map(s => XW.country.newWorld(s)).forEach(w => { const P = w.provs; P.filter(p => p.kind === 'province').forEach((p, i) => p.adj.filter(q => P[q].kind === 'province').slice(0, 2).forEach(q => {
+    p.tier = 'evtcf'[i % 5]; p.gar = 60;
+    const req = XW.unit.requestFor(w, q, p.id, 90, 0, [], []), R = XW.unit.fieldRect(w, p.id), L = req.land;
+    assert.strictEqual(V4.validateRequest(req).length, 0);
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(XW.unit.landFor(w, q, p.id))), JSON.parse(JSON.stringify(L)), 'the same place has the same ground');
+    // Lakes, mountains and forests are where the map has them (roads and rivers may cross).
+    const G = XW.core.geom, near = P.filter(t => t.kind === 'terrain' && Math.hypot(t.x - p.x, t.y - p.y) < 200);
+    for (let k = 0; k < 1600; k += 7) {
+      const pt = { x: R.x + (k % 50 + 0.5) * R.w / 50, y: R.y + (Math.floor(k / 50) + 0.5) * R.h / 32 }, t = near.find(c => G.inPoly(pt, c.cell));
+      if (!t) { assert.ok(!'vm'.includes(L.tiles[k]), 'no lake or mountain where the map has none'); continue; }
+      assert.ok(({ lake: 'vb', mountain: 'mdrb', forest: 'wdrb' })[t.terrain].includes(L.tiles[k]), t.terrain + ' is ' + L.tiles[k]);
+      seen[t.terrain] = true;
+    }
+    // The attackers start on the side they came from, and there is a way in.
+    const from = { x: P[q].x - p.x, y: P[q].y - p.y }, start = { x: L.from.x - L.at.x, y: L.from.y - L.at.y };
+    assert.ok(from.x * start.x + from.y * start.y > 0.9 * Math.hypot(from.x, from.y) * Math.hypot(start.x, start.y), 'from their own side');
+    const st = V4.createBattle(req, {});
+    assert.ok(V4._.flowField(st, L.at.x, L.at.y)[Math.floor(L.from.y) * 50 + Math.floor(L.from.x)] > 0, 'a way in');
+    st.units.forEach(u => assert.ok(V4._.passableAt(st, u.x, u.y), 'nobody starts in a wall or a lake'));
+    assert.strictEqual(!!st.field.interior, C.PLACE[p.tier].walls);
+  })); });
+  assert.deepStrictEqual(Object.keys(seen).sort(), ['forest', 'lake', 'mountain']);
+});
+
+t.test('walls and castles make a defender stronger, and the difficulty holds back the computer, not you', () => {
+  const { XW, V4 } = load(RULES), w = XW.country.newWorld(31), H = V4.CONFIG.HOME, D = XW.country.CONFIG.DIFFICULTY;
+  assert.ok(H.f > H.c && H.c > H.t && H.t > H.v);
+  w.difficulty = 'easy';
+  assert.deepStrictEqual(Array.from(XW.unit.strengthFor(w, 'f', 0)), [1, H.f * D.easy.battle]);
+  assert.deepStrictEqual(Array.from(XW.unit.strengthFor(w, 'f', 1)), [D.easy.battle, H.f]);
+  assert.deepStrictEqual(Array.from(XW.unit.strengthFor(w, 'e', null)), [1, 1], 'computer against computer');
+  w.difficulty = 'hard';
+  assert.deepStrictEqual(Array.from(XW.unit.strengthFor(w, 'e', 0)), [1, 1]);
+});
+
+t.test('a fight you do not zoom into takes 25% more soldiers for the same 100, 80 and 50 in 100', () => {
+  const { XW } = load(RULES), P = XW.province, w = XW.country.newWorld(31), N = 400;
+  const at = w.provs.find(p => p.kind === 'province' && p.owner < 0), base = JSON.stringify(w);
+  function rate(level, tier, attack, size, zoom) {
+    XW.world.CONFIG.ZOOM = zoom !== false;
+    let won = 0;
+    const v = JSON.parse(base), p = v.provs[at.id];
+    v.difficulty = level;
+    for (let k = 0; k < N; k++) {
+      p.tier = tier; p.owner = attack ? 1 : v.you; p.gar = 1000; p.gens = []; p.occ = 0;
+      p.fight = { owner: attack ? v.you : 1, count: 1000 * size, from: 0, t: 0, rounds: 0, gens: [] };
+      for (let i = 0; i < 40 && p.fight; i++) P.fights(v, 100, 100);
+      won += p.owner === v.you;
+      v.over = null;
+    }
+    return won / N;
+  }
+  const FAIR = P.CONFIG.GRADE.FAIR;
+  assert.deepStrictEqual(Object.values(require('./unit-fair').FAIR), Array.from(FAIR).slice(0, 5), 'the same fair sizes as battles');
+  [['v', 1], ['c', 3], ['f', 4]].forEach(([tier, g]) => [true, false].forEach(attack => {
+    const size = attack ? FAIR[g] * 1.25 : FAIR[g] / 1.25;
+    [['easy', 1], ['medium', 0.8], ['hard', 0.5]].forEach(([level, want]) => {
+      const got = rate(level, tier, attack, size);
+      assert.ok(Math.abs(got - want) < 0.1, level + ' ' + tier + (attack ? ' attacking ' : ' defending ') + got);
+    });
+    assert.ok(rate('hard', tier, attack, FAIR[g]) < 0.2, 'at the size of a fair battle, a fight left to itself is mostly lost');
+  }));
+});
+
+t.test('fair battles: easy is won nearly always, and more often than hard', () => {
+  const { wins, FAIR } = require('./unit-fair');
+  const all = level => ['v', 'c'].reduce((s, tier) => s + [0, 1].reduce((n, you) => n + wins({ tier, you, ratio: FAIR[tier], n: 4, level, from: 501 }), 0), 0);
+  const easy = all('easy'), hard = all('hard');
+  assert.ok(easy >= 15, 'easy: ' + easy + ' of 16');
+  assert.ok(hard >= 4 && hard <= 12, 'hard: ' + hard + ' of 16');
+});
+
+t.test('captains beat the old brain, from both sides of the same battle', () => {
+  const { duel } = require('./unit-bots');
+  const r = duel({ battles: 10, from: 301 });     // two on each kind of ground; node tests/unit-bots.js plays many more
+  assert.ok(r.wins >= 13 && r.both[0] > r.both[1], 'captains won ' + r.wins + ' of ' + r.games);
 });
 
 t.done();

@@ -17,7 +17,7 @@
   function finish(st, winner, how) {
     var members = alliance(st, winner);
     st.done = { winner: winner, how: how, t: Math.round(st.t * 10) / 10, winners: members };
-    K.log(st, K.name(winner) + (members.length > 1 ? ' and allies' : '') + ' win (' + how + ').');
+    K.log(st, K.name(winner) + (members.length > 1 ? ' and allies win (' : ' wins (') + how + ').');
   }
 
   // The team to credit when team t gives up: the strongest team hostile to it.
@@ -33,7 +33,7 @@
 
   function checkEnd(st) {
     if (st.done) return;
-    var act = [], routed = [], pend = [], t, u;
+    var act = [], routed = [], pend = [], t;
     for (t = 0; t < st.teams; t++) { act[t] = 0; routed[t] = 0; pend[t] = 0; }
     st.units.forEach(function (x) {
       if (x.state === 'active') act[x.side]++;

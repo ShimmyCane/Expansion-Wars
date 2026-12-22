@@ -14,4 +14,5 @@
 #country-map .label tspan.info { font-size: 14px; font-weight: 600; }
 #country-map .fight-mark { font-size: 12px; pointer-events: none; }
 #country-map .queued { fill: none; stroke: var(--ink); stroke-width: 3; stroke-dasharray: 5 5; pointer-events: none; }
+.live .march { stroke: var(--ink); stroke-width: 1; pointer-events: none; }
 .direction-seg { display: flex; gap: 6px; flex-wrap: wrap; }

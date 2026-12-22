@@ -41,8 +41,6 @@
   // A small hash, so each battle in a world has its own seed.
   function seedFor(w, n) { return ((w.seed * 2654435761) ^ (n * 40503)) >>> 0 || 1; }
 
-  // The battle request for `count` soldiers from province `from` attacking province `to`. attOwner is who attacks (it is
-  // the owner of `from` unless a fight says otherwise); the defender is whoever holds `to` now, with its garrison.
   // The generals a side brings, as their stars, strongest first. ids: the side's generals in the world; with none (an
   // army that has not been looked at yet), as many as its size calls for, with no stars.
   function generals(w, ids, n) {
@@ -53,6 +51,16 @@
     return out;
   }
 
+  // How hard each side strikes, [attacker, defender]: the defender's edge on its own ground (HOME in unit/engine/config.js),
+  // and the difficulty, which weakens the computer's side of a battle you are in (battle, in country/config.js DIFFICULTY).
+  U.strengthFor = function (w, tier, you) {
+    var s = [1, V4.CONFIG.HOME[tier]], D = XW.country.CONFIG.DIFFICULTY[w.difficulty || 'medium'];
+    if (you !== null) s[1 - you] *= D.battle;
+    return s;
+  };
+
+  // The battle request for `count` soldiers from province `from` attacking province `to`. attOwner is who attacks (it is
+  // the owner of `from` unless a fight says otherwise); the defender is whoever holds `to` now, with its garrison.
   U.requestFor = function (w, from, to, count, attOwner, attGens, defGens) {
     var a = w.provs[from], d = w.provs[to], def = Math.floor(d.gar || 0);
     var att = attOwner === undefined ? a.owner : attOwner;
@@ -70,8 +78,10 @@
         nation: W.ownerName(w, d.owner), province: to, pool: def, population: 0,
         settlement: W.TIERS[d.tier].settlement, units: army('defender', def, grain, 'engage', gD.length), generals: gD
       },
-      border: { river: river, road: true },
+      border: { river: river, road: true }, land: U.landFor(w, from, to),
       gen: {
+        strength: U.strengthFor(w, d.tier, you), cover: [1, V4.CONFIG.HOME[d.tier]],
+        brain: 'captain',      // each unit thinks for itself (unit/engine/sim/captain.js)
         size: 'small', river: river ? 'fords' : 'none', roads: true, grass: true,
         woods: woods, walls: walls, fatigue: true, facing: true, ambush: 'auto', approach: 'mixed', gates: 3
       }
@@ -96,8 +106,9 @@
     if (bad.length) return 'The battle could not be set up: ' + bad[0];
     a.gar -= count;
     if (gens.length) a.gens = [];
-    w.battle = { id: XW.core.uuid(), from: from, to: to, attacker: a.owner, defender: d.owner, count: count, defCount: Math.floor(d.gar || 0),
+    w.battle = { id: XW.core.uuid(), from: from, to: to, attacker: a.owner, defender: d.owner, count: count, defCount: Math.floor(d.gar || 0), out: true,
       tier: d.tier, request: req, commands: [], tick: 0, started: w.time.t, fight: false, gens: gens, defGens: d.gens || [] };
+    d.gar = 0;                                   // the garrison is in the battle until it is over
     d.gens = [];
     W.log(w, 'Battle: ' + count + ' soldiers attack ' + W.aLabel(d.tier) + ' held by ' + W.ownerName(w, d.owner) + '.');
     return null;
@@ -116,7 +127,7 @@
     var bad = V4.validateRequest(req);
     if (bad.length) return 'The battle could not be set up: ' + bad[0];
     w.battle = { id: XW.core.uuid(), from: f.from, to: p.id, attacker: f.owner, defender: p.owner, count: count, defCount: def,
-      tier: p.tier, request: req, commands: [], tick: 0, started: w.time.t, fight: true, gens: f.gens || [], defGens: p.gens || [] };
+      tier: p.tier, request: req, commands: [], tick: 0, started: w.time.t, fight: true, out: true, gens: f.gens || [], defGens: p.gens || [] };
     p.fight = null;
     p.gar = 0;
     p.gens = [];
@@ -152,6 +163,43 @@
     return V4.result(st);
   };
 
+  // ---- The live battle: it runs at every scale, whether or not you are looking at it --------------------------------
+  // The engine's state is made when it is first needed (after a reload too) and kept while world.battle is the same.
+  var live = null, owed = 0;
+  U.clock = { paused: false, speed: 1 };          // the battle page's pause and speed; the world keeps the same pace
+  U.last = null;                                  // the battle that ended last, for the page that still shows it
+
+  U.live = function (w) {
+    if (!w.battle) { live = null; return null; }
+    if (!live || live.battle !== w.battle) { live = { battle: w.battle, st: U.rebuild(w) }; owed = 0; }
+    return live.st;
+  };
+  // How fast you make the world go from the battle page: 0 while paused, and 1 at the other scales.
+  U.pace = function (w) { return w.view.scale !== 'unit' ? 1 : U.clock.paused ? 0 : U.clock.speed; };
+
+  // Runs the battle for `dt` seconds of battle time. When it ends, its result goes into the world at once.
+  U.run = function (w, dt) {
+    var st = U.live(w), n = 0;
+    if (!st) return;
+    owed += dt;
+    while (owed >= V4.CONFIG.TICK && !st.done && n++ < 200) { V4.step(st); owed -= V4.CONFIG.TICK; }
+    if (n >= 200) owed = 0;
+    U.record(w, st);
+    if (st.done) U.close(w);
+  };
+  // Ends the battle: the captains fight what is left of it at once, and the result goes into the world.
+  U.close = function (w) {
+    var st = U.live(w), b = w.battle;
+    if (!st) return null;
+    var r = U.finishAuto(st);
+    U.record(w, st);
+    U.last = { battle: b, result: r };
+    var won = U.apply(w, r);
+    live = null;
+    XW.core.bus.emit('battle:end', { battle: b, result: r, won: won });
+    return r;
+  };
+
   // The result goes back into the world. A winning attacker takes the province with what it has left. Otherwise the
   // defenders keep what is left, and the attackers that are left go home: to the province they came from (a battle you
   // ordered), or to their nation's field army (a fight that was already on the province).
@@ -171,8 +219,14 @@
       d.gens = gA;
       W.log(w, W.ownerName(w, b.attacker) + ' wins the battle and takes ' + W.aLabel(d.tier) + ' (' + attLeft + ' soldiers hold it).');
     } else {
-      d.gar = defLeft;
-      d.gens = W.mergeGenerals(w, d.gens, gD, d.gar);
+      if (d.owner === b.defender) {
+        // Whoever came to the province meanwhile stays (b.out: the garrison had left it for the battle).
+        d.gar = (b.out ? d.gar || 0 : 0) + defLeft;
+        d.gens = W.mergeGenerals(w, d.gens, gD, d.gar);
+      } else if (b.defender >= 0) {               // the province changed hands meanwhile: the defenders go to their field army
+        var dn = w.nations[b.defender];
+        dn.soldiers += defLeft; dn.gens = W.mergeGenerals(w, dn.gens, gD, dn.soldiers);
+      }
       if (!b.fight && a.owner === b.attacker) { a.gar = (a.gar || 0) + attLeft; a.gens = W.mergeGenerals(w, a.gens, gA, a.gar); }
       else { var n = w.nations[b.attacker]; n.soldiers += attLeft; n.gens = W.mergeGenerals(w, n.gens, gA, n.soldiers); }
       W.log(w, W.ownerName(w, b.defender) + ' holds ' + W.aLabel(d.tier) + ' (' + defLeft + ' left). ' + attLeft + ' attackers fall back.');

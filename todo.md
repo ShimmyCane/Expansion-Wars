@@ -311,7 +311,7 @@ Answers to `convo/convo v0.20.md`.
 - [x] **Teams** (level 5 two against two, level 7 three teams of two); everyone else at war with everyone; you win with your ally standing.
 - [x] **Surrender setting** in ⚙️ (off by default): outnumbered 10 to 1 gives up, provinces go neutral.
 - [ ] **Decide** convo v0.21: round time, the even case, ground both ways, withdrawals, split parts, upgrade time and the computer, the computer's boldness, teams, surrender, the campaign's pace.
-- [ ] **Flaky test:** "the computer offers peace" fails about one run in six (before this round too); seed the computer's choice.
+- [x] **Flaky test:** "the computer offers peace" failed when a rival conquered the offering nation in the same turn. The test now isolates the two sides, and a fallen nation's offer is removed from your card.
 - [x] **Rounds no longer than 5 seconds**, in real time at every scale: 1 second in province battles, 3 in the campaign (`FIGHT_SECONDS`).
 - [x] **Level 1 has two opponents**; the ladder starts from there.
 - [x] **A hopeless side breaks at once.** At the end of a round, a side that routed and is outnumbered 10 to 1 (counting the ground) breaks: 144 against 11 is over in the first round, and a crushed attack pulls back with its survivors (`OVERWHELM`). The fitted targets still hold (500 v 100 ends in round 4 with about 479).
@@ -344,3 +344,19 @@ Unit battles
 - [x] **On screen:** ⭐ and stars on provinces and marches, the selected province's generals (who leads, wins, losses) on the card, ⭐★ on the general's squad in battle and in fight lines.
 - [ ] **Decide:** stars at 16 wins (2ⁿ gives four; the note said three). Convo v0.21 question 14.
 
+
+## Seamless zoom, and units that think (2026-12-21, convo v0.22)
+
+- [x] **One camera** from the country to a battlefield: wheel, two fingers, dragging, a rail with a stop for each scale. Time slows smoothly on the way in.
+- [x] **The world never stops:** marches walk on at every scale, and a battle goes on under its captains when you zoom out.
+- [x] **Battle page:** drag a unit to send it, drag a box round several, tap or drag onto an enemy to attack, draw a curved path; health, morale, facing, ranges and routes on the map; a list of your units and what each is doing.
+- [x] **Captains:** each unit picks targets, ways and formations for itself, and obeys orders. Tested by bots.
+- [ ] **Try it on a phone and iPad.** Only checked in headless Chromium, with mouse and simulated touch.
+- [x] **Stronger defenders** (convo v0.22 question 2): a fair battle takes 1.6 attackers for each defender in the open, up to 2.1 at a castle.
+- [x] **Difficulty in battle** (question 6): fair battles won about 100% on Easy, 80% on Medium, 50% on Hard. Measured by `tests/unit-fair.js`.
+- [x] **Saves are never lost to a version change:** one that cannot be read is set aside, and can be opened, saved as a file or removed in ⚙️.
+- [x] **High scores and Map creator** work again: the live game keeps province battle wins and finished battles on the device.
+- [x] **A ceasefire holds** for its 10 turns, for you and the computer. Restarting a level asks first.
+- [x] **3D battlefield** with three.js: ground, water, trees, buildings, bridges and squads of soldiers. A switch in ⚙️; the flat map comes back on slow devices. To check: speed on a real phone and iPad.
+- [x] **Zoomed-out penalty:** a fight you do not zoom into takes 25% more soldiers for the same 100, 80 and 50 in 100.
+- [x] **The battlefield is a piece of the map:** its water, woods, mountains, roads and bridges, the attackers' road, and villages, towns, cities and castles at their own size.

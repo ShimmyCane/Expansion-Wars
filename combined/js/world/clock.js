@@ -11,12 +11,19 @@
 
   // How many world seconds pass per real second on a scale, now. The ×2 fast-forward (country and province only) doubles
   // it. A fortress in the province window slows province time, so there is time to react.
+  // While the camera is somewhere between two scales (view.depth, set by app/zoom.js: 0 country, 1 province, 2 battle),
+  // the rate is in between as well, so time slows down smoothly as you zoom in.
   W.rateFor = function (w, scale) {
-    var rate = cfg().RATE[scale] !== undefined ? cfg().RATE[scale] : 1;
+    var rate = cfg().RATE[scale] !== undefined ? cfg().RATE[scale] : 1, z = w.view.depth, near = 1;
+    if (z >= 0 && z <= 2) {
+      var R = [cfg().RATE.country, cfg().RATE.province, cfg().RATE.unit], i = z < 1 ? 0 : 1;
+      rate = R[i] * Math.pow(R[i + 1] / R[i], z - i);
+      near = 1 - Math.abs(z - 1);
+    }
     if ((scale === 'country' || scale === 'province') && w.view.fast) rate *= cfg().FAST;
     if (scale === 'province') {
       var p = w.provs[w.view.prov];
-      if (p && p.kind === 'province' && p.tier === 'f') rate *= cfg().FORT_DILATION;
+      if (p && p.kind === 'province' && p.tier === 'f') rate *= Math.pow(cfg().FORT_DILATION, near);
     }
     return rate;
   };

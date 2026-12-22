@@ -37,6 +37,9 @@
       K.log(st, K.name(u.side) + ' column is caught in an ambush.');
     }
 
+    // A battle with captains: they carry out the orders, and think for themselves (sim/captain.js).
+    if (K.smart(st, u.side)) { K.captain(st, u, dt, hits); return; }
+
     // Orders come first.
     var o = u.order;
     if (o) {
@@ -114,6 +117,13 @@
     var tx = u.side === 1 ? st.cols : 0;
     var T = K.terrainAt(st, u.x, u.y);
     var step = C.MORALE.routSpeed * T.speed * dt;
+    if (st.field.land) {                                  // on the map: by road and bridge to where its side leaves the field
+      var h = st.field.home[u.side], n = K.nextStep(st, u.x, u.y, h.x, h.y) || h, far = K.dist(u.x, u.y, n.x, n.y);
+      if (K.dist(u.x, u.y, h.x, h.y) < 1) { u.state = 'gone'; return; }
+      var mx = u.x + (n.x - u.x) / (far || 1) * Math.min(step, far), my = u.y + (n.y - u.y) / (far || 1) * Math.min(step, far);
+      if (K.passableAt(st, mx, my)) { u.x = mx; u.y = my; } else if (K.passableAt(st, mx, u.y)) u.x = mx; else if (K.passableAt(st, u.x, my)) u.y = my;
+      return;
+    }
     var nx = u.x + (tx > u.x ? step : -step);
     if (K.passableAt(st, nx, u.y)) u.x = nx;
     if ((tx === 0 && u.x <= 0.05) || (tx > 0 && u.x >= st.cols - 0.05)) u.state = 'gone';

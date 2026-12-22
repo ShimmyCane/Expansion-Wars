@@ -60,7 +60,7 @@
     var coord = C.coordFactor(parts.length);
     // Generals of the field armies: each star of the lead general adds 5% (world/generals.js).
     var genA = W.genMul(w, a.gens, 1, W.GEN.BATTLE_STAR);
-    var strength = parts.reduce(function (s, p) { return s + p.strength; }, 0) * coord * genA;
+    var strength = parts.reduce(function (s, p) { return s + p.strength; }, 0) * coord * genA * (i === w.you ? W.zoomedOut(w) : 1);
     var qa = strength / sent;
     var entry = w.provs[R.entry], front = C.featureDef(w, entry) / 2;
     var field = b.soldiers, gar = entry.gar || 0, d0 = field + gar;
@@ -69,7 +69,7 @@
     var defBonus = 1 + (d0 > 0 ? dSpent / d0 : 0);
     if (dSpent >= 1) W.log(w, b.name + ' spends ' + Math.floor(dSpent) + ' magic on the defence.');
     var defGens = (b.gens || []).concat(entry.gens || []);
-    var perDef = C.quality(b) * (1 + K().FORT_BONUS * C.count(w, b, 'f')) * K().DEFENDER * front * defBonus * W.genMul(w, defGens, 1, W.GEN.BATTLE_STAR);
+    var perDef = C.quality(b) * (1 + K().FORT_BONUS * C.count(w, b, 'f')) * K().DEFENDER * front * defBonus * W.genMul(w, defGens, 1, W.GEN.BATTLE_STAR) * (j === w.you ? W.zoomedOut(w) : 1);
     var defence = d0 * perDef, grade = C.weakestGrade(w, b);
     var pool = sent, d = d0;
     for (var k = 0; k < K().WAVES && pool >= 1 && d > 0; k++) {
@@ -125,7 +125,7 @@
     var F = C.attackFactors(w, i, R), sent = Math.floor(sent0 * (1 - F.chip));
     a.soldiers -= sent0;
     var front = C.featureDef(w, p) / 2;
-    var A = sent * C.quality(a) * (1 - F.far) * F.tail, D = p.gar * front * K().DEFENDER;
+    var A = sent * C.quality(a) * (1 - F.far) * F.tail * (i === w.you ? W.zoomedOut(w) : 1), D = p.gar * front * K().DEFENDER;
     var what = p.tier === 'e' ? 'an empty dot' : 'a ' + W.label(p.tier);
     if (A > D) {
       a.soldiers += sent * (A - D) / A;
