@@ -26,7 +26,10 @@
       if (r.rep < K().MIN_REP.ceasefire) return 'They will not talk yet.';
     }
     if (type === 'tribute' && a.gold < K().TRIBUTE) return 'Not enough gold (' + K().TRIBUTE + ').';
-    if (type === 'declare' && r.war) return 'Already at war.';
+    if (type === 'declare') {
+      if (r.war) return 'Already at war.';
+      if (r.truce > 0) return 'A ceasefire holds for ' + r.truce + ' more turn' + (r.truce === 1 ? '' : 's') + '.';
+    }
     if (type === 'attack') {
       if (!r.war) return 'Declare war first.';
       if (a.soldiers < 2) return 'No soldiers to send.';

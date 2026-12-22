@@ -24,25 +24,28 @@
     <h1>Map creator</h1>
     <p class="tag">Your last 10 battles. Pick one to play its seed again.</p>
     <ol id="games" class="list" aria-label="Last 10 battles"></ol>
-    <p id="none" class="empty" hidden>No battles yet. Play one on the Unit scale and it will appear here.</p>
+    <p id="none" class="empty" hidden>No battles yet. Finish one in Unit battles or the Campaign and it will appear here.</p>
   </main>
 
-  <!-- The same field-building code the unit scale uses, to draw each battle's ground. -->
-  <script src="../archive/unit-scale/js/config.js"></script>
-  <script src="../archive/unit-scale/js/field.js"></script>
+  <!-- The same field-building code the game uses, to draw each battle's ground. -->
+  <script src="../combined/js/core/ns.js"></script>
+  <script src="../combined/js/core/rng.js"></script>
+  <script src="../combined/js/unit/engine/config.js"></script>
+  <script src="../combined/js/unit/engine/field.js"></script>
+  <script src="../combined/js/unit/engine/land.js"></script>
   <script>
     (function () {
       'use strict';
       var V4 = window.V4, C = V4.CONFIG;
       var COLOUR = {
         g: '#cfe6a0', w: '#5f8f4e', h: '#b9c76a', d: '#c8a46a', r: '#8fc6e8', v: '#4a86b8', b: '#a0764a',
-        f: '#c9e7f5', t: '#dcc7a0', x: '#8d857c', y: '#b48c55'
+        f: '#c9e7f5', t: '#dcc7a0', m: '#a9a294', x: '#8d857c', y: '#b48c55'
       };
       var SVG_NS = 'http://www.w3.org/2000/svg';
 
-      // Unit-scale battles kept on this device (V4 saves each finished battle under this key).
+      // Finished battles kept on this device (combined/js/app/records.js; the archived unit scale uses the same key).
       function load() {
-        try { return JSON.parse(localStorage.getItem('xw4-replays') || '[]'); } catch (e) { return []; }
+        try { var v = JSON.parse(localStorage.getItem('xw4-replays') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
       }
 
       function thumb(req) {
@@ -95,7 +98,7 @@
           btn.appendChild(thumb(req));
           var info = document.createElement('span');
           var title = document.createElement('b');
-          title.textContent = 'Seed ' + (rec.seed !== undefined ? rec.seed : req.seed) + ' · ' + (req.scale || 'battle');
+          title.textContent = 'Seed ' + (rec.seed !== undefined ? rec.seed : req.seed) + ' · ' + (req.land && C.PLACE[req.land.tier] ? C.PLACE[req.land.tier].name : req.scale || 'battle');
           info.appendChild(title);
           var lines = [
             when(rec.created_at),
@@ -106,8 +109,12 @@
           btn.appendChild(info);
           btn.addEventListener('click', function () {
             // The battle is started again from its request: same seed, same field, same armies.
-            try { sessionStorage.setItem('xw-launch', JSON.stringify({ request: req })); } catch (e) { /* no storage */ }
-            window.location.href = '../archive/unit-scale/index.html';
+            // One from the archived unit scale (no world with it) is played there.
+            try {
+              if (rec.world) sessionStorage.setItem('xw-launch-battle', JSON.stringify(rec));
+              else sessionStorage.setItem('xw-launch', JSON.stringify({ request: req }));
+            } catch (e) { /* no storage */ }
+            window.location.href = rec.world ? '../combined/index.html?mode=unit' : '../archive/unit-scale/index.html';
           });
           li.appendChild(btn);
           box.appendChild(li);

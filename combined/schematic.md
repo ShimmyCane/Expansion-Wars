@@ -107,6 +107,8 @@ In the campaign the rate slides between these as the camera moves (`world.view.d
 ## Saving
 
 - **This device:** after every turn, scale change and battle, every 10 s, and when the page is hidden.
+- **A save this version cannot read** (damaged, or from a newer version) is set aside before anything is written, up to five; ⚙️ opens it, saves it as a file or removes it. With no room for a copy, the game does not save over it.
+- **Records:** province battle wins and finished battles are kept on the device for the High scores and Map creator pages (`js/app/records.js`). They are not sent to the family database.
 - **Family database:** the whole world as one row in `xw_worlds` (migration `supabase/004_xw_worlds.sql`), written whole each time, at once after a turn or a battle and otherwise at most once a minute. Sign in from ⚙️ (the shared notes sign-in). ⚙️ also loads the latest world from the database. Not signed in, or the table not there yet: the game carries on, saved on the device, and ⚙️ says so.
 
 ## Open decisions
@@ -121,4 +123,4 @@ In the campaign the rate slides between these as the camera moves (`world.view.d
 
 ## Not carried over
 
-The province scale's level ladder, shop, high scores and saved-map records; the unit scale's custom battle setup screen and replays to `xw_replays`. They stay in the original scales.
+The province scale's shop and saved-map records; the unit scale's custom battle setup screen and replays to `xw_replays`. They stay in the original scales.

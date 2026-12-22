@@ -354,6 +354,9 @@ Unit battles
 - [ ] **Try it on a phone and iPad.** Only checked in headless Chromium, with mouse and simulated touch.
 - [x] **Stronger defenders** (convo v0.22 question 2): a fair battle takes 1.6 attackers for each defender in the open, up to 2.1 at a castle.
 - [x] **Difficulty in battle** (question 6): fair battles won about 100% on Easy, 80% on Medium, 50% on Hard. Measured by `tests/unit-fair.js`.
+- [x] **Saves are never lost to a version change:** one that cannot be read is set aside, and can be opened, saved as a file or removed in ⚙️.
+- [x] **High scores and Map creator** work again: the live game keeps province battle wins and finished battles on the device.
+- [x] **A ceasefire holds** for its 10 turns, for you and the computer. Restarting a level asks first.
 - [x] **3D battlefield** with three.js: ground, water, trees, buildings, bridges and squads of soldiers. A switch in ⚙️; the flat map comes back on slow devices. To check: speed on a real phone and iPad.
 - [x] **Zoomed-out penalty:** a fight you do not zoom into takes 25% more soldiers for the same 100, 80 and 50 in 100.
 - [x] **The battlefield is a piece of the map:** its water, woods, mountains, roads and bridges, the attackers' road, and villages, towns, cities and castles at their own size.

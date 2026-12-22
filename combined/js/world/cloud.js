@@ -93,7 +93,10 @@
     }).then(function (res) {
       if (res.error) throw res.error;
       var row = res.data && res.data[0];
-      return row ? W.migrate(row.data) : null;
+      if (!row) return null;
+      var w = W.migrate(row.data);
+      if (!w) throw new Error('the latest world there was saved by another version of the game. Reload the page to get the newest version.');
+      return w;
     });
   }
 

@@ -4,7 +4,7 @@
   'use strict';
   var XW = window.XW, A = XW.app, W = XW.world, D = XW.core;
 
-  var saved = W.loadLocal(), w = A.modes.ensure(saved);
+  var saved = W.loadLocal(), again = A.mode.id === 'unit' ? A.records.launch() : null, w = again || A.modes.ensure(saved);
   W.set(w);
   A.settings.init();
   // ×2 fast-forward: the country and province scales run at double time while it is on.
@@ -23,5 +23,7 @@
   A.scales.open(w, w.view.scale);
   W.saveLocal(w);
   A.start();
+  if (W.unread === 'kept') A.toast('Your saved game could not be read by this version. It is kept safe: see Saving in ⚙️.');
+  if (W.unread === 'blocked') A.toast('Your saved game could not be read, and there is no room to keep a copy. This game is not being saved, so the old one stays.');
   if (!saved) A.modes.pickDifficulty(w);   // a new campaign starts with the difficulty
 })();

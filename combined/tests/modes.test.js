@@ -249,4 +249,37 @@ t.test('the version is 3.0 and shown with the mode', () => {
   assert.strictEqual(XW.app.describeMode(), 'Expansion Wars 3.0 · Unit battles');
 });
 
+t.test('a level won is scored once, on this device', () => {
+  const ctx = load(FILES.concat(['app/records'])), XW = ctx.XW;
+  XW.app.useMode('province');
+  const w = XW.app.modes.fresh(5, 1), list = () => JSON.parse(ctx.localStorage.getItem('xw_scores_v1') || '[]');
+  w.countdown = 0;
+  XW.app.records.tick(w, 30); XW.app.records.tick(w, 15);
+  assert.strictEqual(list().length, 0);
+  w.over = 'won';
+  XW.app.records.tick(w, 1); XW.app.records.tick(w, 1);
+  assert.strictEqual(list().length, 1);
+  assert.strictEqual(list()[0].seconds, 45);
+  assert.strictEqual(list()[0].level, 1);
+  assert.ok(list()[0].score > 2000);
+});
+
+t.test('a finished battle is kept and can be played again on the same ground', () => {
+  const ctx = load(FILES.concat(['app/records'])), XW = ctx.XW, V4 = ctx.V4;
+  XW.app.useMode('unit');
+  const w = XW.app.modes.fresh(9);
+  XW.world.set(w);
+  const req = JSON.stringify(w.battle.request), at = [w.battle.from, w.battle.to];
+  XW.unit.close(w);
+  const rec = JSON.parse(ctx.localStorage.getItem('xw4-replays'))[0];
+  assert.ok(rec.result.winner);
+  const again = XW.app.records.again(rec);
+  assert.strictEqual(JSON.stringify(again.battle.request), req);
+  assert.deepStrictEqual([again.battle.from, again.battle.to], at);
+  assert.strictEqual(again.battle.attacker === again.you, w.battle === null && JSON.parse(req).you === 0);
+  assert.ok(XW.unit.live(again), 'it plays');
+  XW.unit.close(again);
+  assert.strictEqual(XW.app.records.again({ request: { seed: 1 } }), null, 'a record that is no battle is refused');
+});
+
 t.done();

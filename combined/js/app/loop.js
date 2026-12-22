@@ -20,6 +20,7 @@
     var dt = last === null ? 0 : Math.min(0.25, (now - last) / 1000);
     last = now;
     if (w) {
+      A.records.tick(w, dt);
       A.zoom.tick(dt);                             // the camera first: it may change the scale, and time with it
       // The battle page's pause and speed hold for the whole world. go: real seconds at that pace.
       var scale = w.view.scale, rate = W.rateFor(w, scale), go = dt * XW.unit.pace(w);

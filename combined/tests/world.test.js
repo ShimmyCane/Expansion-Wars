@@ -926,6 +926,38 @@ t.test('soldiers who come to a province with a battle on it wait until it is ove
   assert.ok(pair.target.fight || pair.target.owner === w.you);
 });
 
+t.test('a save that cannot be read is set aside, never written over', () => {
+  const { XW, localStorage } = load(RULES), W = XW.world, KEY = W.CONFIG.SAVE_KEY, w = XW.country.newWorld(31);
+  const newer = JSON.stringify(Object.assign({}, w, { v: 999 }));
+  [newer, '{broken'].forEach((raw, i) => {
+    localStorage.setItem(KEY, raw);
+    assert.strictEqual(W.loadLocal(), null);
+    assert.strictEqual(W.unread, 'kept');
+    assert.ok(W.saveLocal(w));
+    assert.strictEqual(W.keptSaves()[i].text, raw);
+  });
+  assert.ok(W.loadLocal(), 'the good save opens');
+  assert.strictEqual(W.unread, '');
+  // No room for one more: the unreadable save stays where it is, and nothing is saved over it.
+  for (let i = 0; i < 3; i++) { localStorage.setItem(KEY, 'bad' + i); W.loadLocal(); }
+  localStorage.setItem(KEY, 'the sixth');
+  W.loadLocal();
+  assert.strictEqual(W.unread, 'blocked');
+  assert.strictEqual(W.saveLocal(w), false);
+  assert.strictEqual(localStorage.getItem(KEY), 'the sixth');
+});
+
+t.test('a ceasefire holds for its ten turns: nobody can declare war until it runs out', () => {
+  const { XW } = load(RULES), C = XW.country, w = C.newWorld(31), r = XW.world.rel(w, 0, 1);
+  r.war = true;
+  C.makePeace(w, 0, 1);
+  assert.ok(/10 more turns/.test(C.canDo(w, 'declare', 0, 1)));
+  C.applyDiplomacy(w, { type: 'declare', from: 1, to: 0 });
+  assert.strictEqual(r.war, false);
+  r.truce = 0;
+  assert.strictEqual(C.canDo(w, 'declare', 0, 1), null);
+});
+
 t.test('a battlefield is a piece of the map: its water, mountains, roads and the way the attackers came', () => {
   const { XW, V4 } = load(RULES);
   const C = V4.CONFIG, seen = {};
