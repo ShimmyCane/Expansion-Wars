@@ -111,6 +111,21 @@ In the campaign the rate slides between these as the camera moves (`world.view.d
 - **Records:** province battle wins and finished battles are kept on the device for the High scores and Map creator pages (`js/app/records.js`). They are not sent to the family database.
 - **Family database:** the whole world as one row in `xw_worlds` (migration `supabase/004_xw_worlds.sql`), written whole each time, at once after a turn or a battle and otherwise at most once a minute. Sign in from ⚙️ (the shared notes sign-in). ⚙️ also loads the latest world from the database. Not signed in, or the table not there yet: the game carries on, saved on the device, and ⚙️ says so.
 
+## Country rules: towers, the cloud of war, marches
+
+- **Towers.** Every settlement (village, town, city, fortress) has a tower with a retinue: village 2, town 5, city 14,
+  fortress 40 soldiers (`RETINUE`). The retinue is not stored: it is worked out from the tier, so it is replenished every
+  turn. It joins the province's defence in a battle or a claim; what survives a fight is kept as the garrison, less the
+  retinue. Empty dots and terrain have none.
+- **Cloud of war.** A nation sees its own provinces; the provinces within its sight of each of its provinces (`SIGHT`:
+  village 1, town 2, city 2, fortress 3 hops; an empty dot sees none); one more hop for a nation with generals; and the
+  provinces within 1 hop of each nation it has a trade route with. Anything else is unseen land: it shows no owner,
+  garrison or tower.
+- **Marches.** An army covers 3 steps (`MARCH_HOPS`) in a turn. An attack further than that sets out and fights at the
+  end of the turn it arrives (4 to 6 steps: the next turn; 7 to 9: the one after). While it is on the road, that nation
+  can order no other attack.
+- **Food.** An attack costs food per soldier sent (`MARCH`), as before.
+
 ## Open decisions
 
 1. **Time dilation values.** ×0.5, ×0.1 and ×0.05 are first guesses.

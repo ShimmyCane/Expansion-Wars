@@ -63,7 +63,7 @@
     var strength = parts.reduce(function (s, p) { return s + p.strength; }, 0) * coord * genA * (i === w.you ? W.zoomedOut(w) : 1);
     var qa = strength / sent;
     var entry = w.provs[R.entry], front = C.featureDef(w, entry) / 2;
-    var field = b.soldiers, gar = entry.gar || 0, d0 = field + gar;
+    var field = b.soldiers, ret = C.retinue(entry), gar = (entry.gar || 0) + ret, d0 = field + gar;
     var dSpent = Math.min(b.magic, d0 * K().MAGIC_PER_SOLDIER);
     b.magic -= dSpent;
     var defBonus = 1 + (d0 > 0 ? dSpent / d0 : 0);
@@ -77,11 +77,11 @@
       pool -= wave * D / (A + D);
       d -= d * A / (A + D);
     }
-    // Defenders left are shared between the field army and the garrison, as they started.
+    // Defenders left are shared between the field army and the garrison (the retinue is replenished, so only the rest is kept).
     function defendersLeft(left) {
       var f = d0 > 0 ? Math.max(0, left) / d0 : 0;
       b.soldiers = field * f;
-      entry.gar = gar * f;
+      entry.gar = Math.max(0, gar * f - ret);
     }
     function home(total) { parts.forEach(function (p) { w.nations[p.id].soldiers += total * p.sent / sent; }); }
     if (parts.length > 1) {
@@ -125,14 +125,15 @@
     var F = C.attackFactors(w, i, R), sent = Math.floor(sent0 * (1 - F.chip));
     a.soldiers -= sent0;
     var front = C.featureDef(w, p) / 2;
-    var A = sent * C.quality(a) * (1 - F.far) * F.tail * (i === w.you ? W.zoomedOut(w) : 1), D = p.gar * front * K().DEFENDER;
+    var ret = C.retinue(p);
+    var A = sent * C.quality(a) * (1 - F.far) * F.tail * (i === w.you ? W.zoomedOut(w) : 1), D = (p.gar + ret) * front * K().DEFENDER;
     var what = p.tier === 'e' ? 'an empty dot' : 'a ' + W.label(p.tier);
     if (A > D) {
       a.soldiers += sent * (A - D) / A;
       W.capture(w, p, i, 0);
       W.log(w, a.name + ' claims ' + what + ' from the neutral land.');
     } else {
-      p.gar = Math.max(0, (D - A) / (front * K().DEFENDER));
+      p.gar = Math.max(0, (D - A) / (front * K().DEFENDER) - ret);
       W.log(w, a.name + "'s claim on the neutral land fails.");
     }
   };

@@ -111,6 +111,7 @@ main.full .scale-view > .note, main.full .actions .note { display: none; }
 .o0 { fill: var(--o0); } .o1 { fill: var(--o1); } .o2 { fill: var(--o2); }
 .o3 { fill: var(--o3); } .o4 { fill: var(--o4); } .o5 { fill: var(--o5); }
 .neutral { fill: var(--neutral); }
+.cell.fog { fill: #d8d2c2; }
 .t-lake { fill: var(--lake); } .t-forest { fill: var(--forest); } .t-mountain { fill: var(--mountain); }
 .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
 .swatch.o0 { background: var(--o0); } .swatch.o1 { background: var(--o1); } .swatch.o2 { background: var(--o2); }

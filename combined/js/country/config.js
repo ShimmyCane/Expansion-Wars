@@ -86,6 +86,11 @@
     OCC_PENALTY: 0.4,                // occupied provinces cut production by this share of the nation
     WAVES: 3, SURRENDER: 2,          // battles: three waves; twice the defence means surrender
     MAX_DIST: 4,                     // an attack reaches this many steps
+    MARCH_HOPS: 3,                   // an army covers this many steps in one turn; a longer march takes extra turns (C.marchTurns)
+    RETINUE: { v: 2, t: 5, c: 14, f: 40 },   // soldiers in a settlement's tower: they join its defence and are replenished each turn
+    SIGHT: { v: 1, t: 2, c: 2, f: 3 },       // cloud of war: hops a province lets its nation see, by tier (an empty dot sees none)
+    GENERAL_SIGHT: 1,                // one more hop for a nation with generals
+    TRADE_SIGHT: 1,                  // hops around a trade partner's land that you can see
     FAR_PER_STEP: 0.1, FAR_PER_RIVER: 0.08, FAR_MAX: 0.5,
     CHIP_PER_HOSTILE: 0.05, CHIP_MAX: 0.4,
     TAILWIND: 1.25, TAILWIND_TURNS: 10,
