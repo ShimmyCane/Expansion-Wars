@@ -1,4 +1,4 @@
-# Expansion Wars — Campaign (version 3.0): file map
+# Expansion Wars — Campaign (version 3.1): file map
 
 The campaign is one game in three zoom levels (country, province, unit) sharing one world. The three battle modes (unit battles, province battles, country battles) are the same code, each showing one scale: `?mode=unit`, `?mode=province`, `?mode=country`. Open `index.html` in a browser (no build step, no server). Design and open decisions: `schematic.md`.
 

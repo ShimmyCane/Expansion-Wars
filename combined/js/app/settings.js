@@ -150,6 +150,17 @@
     body.appendChild(lines.kept);
     keptSaves();
 
+    // The version log: the newest version open, the others below it.
+    var log = el('details', 'log-versions');
+    log.appendChild(el('summary', '', 'Version ' + A.VERSION + ' · what changed'));
+    (A.changelog || []).forEach(function (v) {
+      log.appendChild(el('h4', '', 'Version ' + v.version + ' · ' + v.date));
+      var list = el('ul', 'small');
+      v.notes.forEach(function (n) { list.appendChild(el('li', '', n)); });
+      log.appendChild(list);
+    });
+    body.appendChild(log);
+
     // The speed of time, on every scale: a slider from 1/10 to 2 times. The rates per scale are in js/world/config.js.
     body.appendChild(el('h3', '', 'Time'));
     var S = W.CONFIG.SPEED, range = el('input');
