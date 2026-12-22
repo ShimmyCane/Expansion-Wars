@@ -3,12 +3,14 @@
 (function () {
   'use strict';
   window.XW.world.CONFIG = {
-    // Time dilation. The world has one clock, in world seconds. A country turn is TURN world seconds.
+    // Time dilation (the speed is set in ⚙️, see SPEED). The world has one clock, in world seconds. A country turn is TURN world seconds.
     // RATE is how many world seconds pass for each real second while you look at a scale:
     // on the country map time runs at full speed; in a province it slows; in a battle it nearly stops.
     // With these values a country turn lasts 120 s on the country map, 10 minutes in a province, and 20 minutes in a battle.
     TURN: 60,
     RATE: { country: 0.5, province: 0.1, unit: 0.05 },
+    // The speed of time on every scale, chosen in ⚙️ (world/clock.js W.speed): starts at SPEED.start, from SPEED.min to max.
+    SPEED: { start: 0.5, min: 0.1, max: 2 },
     // A battle seen from the country map runs at this share of its pace there (it was ten times real time; now four).
     BATTLE_COUNTRY: 0.4,
     // ×2 fast-forward on the country and province scales (the button in the top bar).

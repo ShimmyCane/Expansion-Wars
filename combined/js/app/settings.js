@@ -150,11 +150,23 @@
     body.appendChild(lines.kept);
     keptSaves();
 
+    // The speed of time, on every scale: a slider from 1/10 to 2 times. The rates per scale are in js/world/config.js.
     body.appendChild(el('h3', '', 'Time'));
-    var R = W.CONFIG.RATE;
-    body.appendChild(el('p', 'small', 'One world clock. A country turn is ' + W.CONFIG.TURN + ' world seconds. Time runs at ×' + R.country +
-      ' on the country map (a turn takes ' + Math.round(W.realTurn('country')) + ' s), ×' + R.province + ' in a province (' +
-      Math.round(W.realTurn('province') / 60) + ' min) and ×' + R.unit + ' in a battle (' + Math.round(W.realTurn('unit') / 60) + ' min). Set in js/world/config.js.'));
+    var S = W.CONFIG.SPEED, range = el('input');
+    range.type = 'range'; range.min = String(S.min); range.max = String(S.max); range.step = '0.1';
+    range.value = String(W.speed());
+    range.setAttribute('aria-label', 'Speed of time, from one tenth to twice');
+    var speedText = el('p', 'small');
+    function speedLine() {
+      var sp = W.speed(), mins = function (s) { return Math.round(s / 60); };
+      speedText.textContent = 'Speed ×' + sp + ' on every scale (the battle page has its own ½×, 1× and 2× as well). ' +
+        'A country turn is ' + W.CONFIG.TURN + ' world seconds, and takes ' + Math.round(W.realTurn('country')) + ' s on the country map, ' +
+        mins(W.realTurn('province')) + ' min in a province and ' + mins(W.realTurn('unit')) + ' min in a battle up close.';
+    }
+    range.addEventListener('input', function () { W.setSpeed(parseFloat(range.value)); speedLine(); });
+    body.appendChild(range);
+    body.appendChild(speedText);
+    speedLine();
   }
 
   bus.on('world:saved', function (s) {
