@@ -964,6 +964,35 @@ t.test('walls and castles make a defender stronger, and the difficulty holds bac
   assert.deepStrictEqual(Array.from(XW.unit.strengthFor(w, 'e', 0)), [1, 1]);
 });
 
+t.test('a fight you do not zoom into takes 25% more soldiers for the same 100, 80 and 50 in 100', () => {
+  const { XW } = load(RULES), P = XW.province, w = XW.country.newWorld(31), N = 400;
+  const at = w.provs.find(p => p.kind === 'province' && p.owner < 0), base = JSON.stringify(w);
+  function rate(level, tier, attack, size, zoom) {
+    XW.world.CONFIG.ZOOM = zoom !== false;
+    let won = 0;
+    const v = JSON.parse(base), p = v.provs[at.id];
+    v.difficulty = level;
+    for (let k = 0; k < N; k++) {
+      p.tier = tier; p.owner = attack ? 1 : v.you; p.gar = 1000; p.gens = []; p.occ = 0;
+      p.fight = { owner: attack ? v.you : 1, count: 1000 * size, from: 0, t: 0, rounds: 0, gens: [] };
+      for (let i = 0; i < 40 && p.fight; i++) P.fights(v, 100, 100);
+      won += p.owner === v.you;
+      v.over = null;
+    }
+    return won / N;
+  }
+  const FAIR = P.CONFIG.GRADE.FAIR;
+  assert.deepStrictEqual(Object.values(require('./unit-fair').FAIR), Array.from(FAIR).slice(0, 5), 'the same fair sizes as battles');
+  [['v', 1], ['c', 3], ['f', 4]].forEach(([tier, g]) => [true, false].forEach(attack => {
+    const size = attack ? FAIR[g] * 1.25 : FAIR[g] / 1.25;
+    [['easy', 1], ['medium', 0.8], ['hard', 0.5]].forEach(([level, want]) => {
+      const got = rate(level, tier, attack, size);
+      assert.ok(Math.abs(got - want) < 0.1, level + ' ' + tier + (attack ? ' attacking ' : ' defending ') + got);
+    });
+    assert.ok(rate('hard', tier, attack, FAIR[g]) < 0.2, 'at the size of a fair battle, a fight left to itself is mostly lost');
+  }));
+});
+
 t.test('fair battles: easy is won nearly always, and more often than hard', () => {
   const { wins, FAIR } = require('./unit-fair');
   const all = level => ['v', 'c'].reduce((s, tier) => s + [0, 1].reduce((n, you) => n + wins({ tier, you, ratio: FAIR[tier], n: 4, level, from: 501 }), 0), 0);

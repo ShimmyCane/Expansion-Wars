@@ -61,6 +61,7 @@
     W.CONFIG.RINGS = A.mode.rings || DEFAULT_RINGS;
     W.CONFIG.FIGHT_MODEL = A.mode.fights || 'waves';           // every mode fights in waves
     W.CONFIG.FIGHT_SECONDS = A.mode.seconds || DEFAULT_SECONDS; // ... a round every 3 real seconds, or 1 in province battles
+    W.CONFIG.ZOOM = A.mode.scales.length > 1 && A.mode.scales.indexOf('unit') >= 0;   // fights left to themselves cost you more
     W.CONFIG.POOL = A.mode.pool !== false;                // province battles: no field army, provinces grow their own soldiers
     W.CONFIG.MOVE_HOPS = A.mode.hops || DEFAULT_HOPS;     // ... and soldiers go as far as your roads reach
     if (typeof document !== 'undefined') document.title = 'Expansion Wars — ' + A.mode.title;   // index.html says Campaign

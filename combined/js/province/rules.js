@@ -172,9 +172,10 @@
   };
 
   // ---- wave fights -----------------------------------------------------------------------------------------------------
+  // edge: how many times their numbers the attackers count for (P.edge).
   // One round between the soldiers each side commits (a attackers, d defenders) on ground of protection def, see FIGHT in
   // config.js. shA and shD: how shaken each side is from earlier routs (1 is steady). Pure, so it can be tested on its own.
-  P.waveRound = function (a, d, def, shA, shD, rnd, genA, genD) {
+  P.waveRound = function (a, d, def, shA, shD, rnd, genA, genD, edge) {
     var c = K().FIGHT, r = rnd || Math.random;
     var mA = genA === true ? c.GENERAL_MUL : (genA || 1), mD = genD === true ? c.GENERAL_MUL : (genD || 1);   // generals
     var aliveA = a, aliveD = d, lostA = 0, lostD = 0, routA = false, routD = false;
@@ -182,16 +183,24 @@
       if (aliveA <= 0 || aliveD <= 0) return;
       var noise = 1 + c.NOISE * (2 * r() - 1), k;
       if (s[0] === 'a') {
-        k = Math.min(aliveD, Math.min(aliveA, s[1] * a) * c.KILL_A * (1 - def) * (shA || 1) * (routA ? c.ROUT_STRIKE : 1) * mA * noise);
+        k = Math.min(aliveD, Math.min(aliveA, s[1] * a) * c.KILL_A * (1 - def) * (shA || 1) * (routA ? c.ROUT_STRIKE : 1) * mA * noise * (edge || 1));
         aliveD -= k; lostD += k;
         if (lostD >= c.BREAK * d) routD = true;
       } else {
-        k = Math.min(aliveA, Math.min(aliveD, s[1] * d) * c.KILL_D * (1 + def) * (shD || 1) * (routD ? c.ROUT_STRIKE : 1) * mD * noise);
+        k = Math.min(aliveA, Math.min(aliveD, s[1] * d) * c.KILL_D * (1 + def) * (shD || 1) * (routD ? c.ROUT_STRIKE : 1) * mD * noise / (edge || 1));
         aliveA -= k; lostA += k;
         if (lostA >= c.BREAK * a) routA = true;
       }
     });
     return { lostA: lostA, lostD: lostD, routA: routA, routD: routD };
+  };
+
+  // In a fight of yours, how many times their numbers the attackers count for; 1 between others. Drawn once, as it starts.
+  P.edge = function (w, p) {
+    var f = p.fight, mine = f.owner === w.you;
+    if (!W.CONFIG.ZOOM || (!mine && p.owner !== w.you)) return 1;
+    var g = P.defGrade(w, p), even = P.stat('WAVES', g) / P.stat('FAIR', g), you = W.zoomedOut(w);
+    return mine ? even * you : even / you;
   };
 
   function waveFightRound(w, p) {
@@ -200,6 +209,7 @@
       f.a0 = f.count; f.d0 = p.gar || 0;
       f.n = Math.round(P.stat('ROUNDS', P.defGrade(w, p)));
       f.shA = 1; f.shD = 1;
+      f.edge = P.edge(w, p);
     }
     var A = f.count, D = p.gar || 0;
     if (A < 1) return holdFight(w, p, f);
@@ -207,7 +217,7 @@
     var last = (f.rounds || 0) >= f.n - 1;
     var ca = last ? A : Math.min(A, f.a0 / f.n), cd = last ? D : Math.min(D, f.d0 / f.n);   // the last round commits everyone
     var genA = W.genMul(w, f.gens, c.GENERAL_MUL, W.GEN.BATTLE_STAR), genD = W.genMul(w, p.gens, c.GENERAL_MUL, W.GEN.BATTLE_STAR);
-    var r = P.waveRound(ca, cd, P.stat('DEF', P.defGrade(w, p)), f.shA, f.shD, null, genA, genD);
+    var r = P.waveRound(ca, cd, P.stat('DEF', P.defGrade(w, p)), f.shA, f.shD, null, genA, genD, f.edge);
     f.count = Math.max(0, A - r.lostA);
     p.gar = Math.max(0, D - r.lostD);
     if (r.routA) f.shA = Math.max(0.5, f.shA * c.SHAKEN);
@@ -217,7 +227,7 @@
     if (f.count < 1) return holdFight(w, p, f);
     if (p.gar < 1) return takeFight(w, p);
     // A routed side that is hopelessly outnumbered breaks, and the fight is over now.
-    var def = P.stat('DEF', P.defGrade(w, p)), strA = f.count * (1 - def), strD = p.gar * (1 + def);
+    var def = P.stat('DEF', P.defGrade(w, p)), strA = f.count * (1 - def) * (f.edge || 1), strD = p.gar * (1 + def);
     if (r.routD && strA >= c.OVERWHELM * strD) { W.log(w, 'The defenders of ' + W.aLabel(p.tier) + ' break and run.'); p.gar = 0; return takeFight(w, p); }
     if (r.routA && strD >= c.OVERWHELM * strA) return holdFight(w, p, f);
     if (last) holdFight(w, p, f);                   // everyone has fought and the defenders still stand: they hold

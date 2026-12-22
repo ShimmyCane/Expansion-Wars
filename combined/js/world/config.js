@@ -21,6 +21,7 @@
     // real seconds, at any scale) or 'world' (a round every FIGHT_ROUND world seconds, slowed by time dilation).
     // A round takes 3 real seconds in the campaign (time to press Join) and 1 in province battles (app/modes.js).
     FIGHT_MODEL: 'waves',
+    ZOOM: false,             // whether fights can be zoomed into and fought as battles (app/modes.js sets it: the campaign)
     FIGHT_CLOCK: 'real',
     FIGHT_SECONDS: 3,
     // An army moves up to this many provinces in one order.

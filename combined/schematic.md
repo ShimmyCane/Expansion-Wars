@@ -80,7 +80,9 @@ A battlefield is the ground round its province, 110 map units wide (`js/unit/lan
 
 ### Fair battles and difficulty
 
-A defender on its own ground strikes harder and is hurt less, by tier (`HOME`). An even match between equal captains takes about 1.6 attackers for each defender at a crossroads or village, 1.8 at a town, 1.95 at a city and 2.1 at a castle. That size is a **fair battle**. The difficulty sets how hard the computer's units strike in a battle you are in (`battle` in `DIFFICULTY`): with your captains left to themselves you win about 100% of fair battles on Easy, 80% on Medium and 50% on Hard. `node tests/unit-fair.js` measures it. Fights settled without a battle are not changed by the difficulty.
+A defender on its own ground strikes harder and is hurt less, by tier (`HOME`). An even match between equal captains takes about 1.6 attackers for each defender at a crossroads or village, 1.8 at a town, 1.95 at a city and 2.1 at a castle. That size is a **fair battle**. The difficulty sets how hard the computer's units strike in a battle you are in (`battle` in `DIFFICULTY`): with your captains left to themselves you win about 100% of fair battles on Easy, 80% on Medium and 50% on Hard. `node tests/unit-fair.js` measures it.
+
+A fight of yours you do **not** zoom into takes 25% more soldiers for the same 100, 80 and 50 in 100 (`ZOOM_OUT` in `js/country/config.js`, `W.zoomedOut`). A province fight is weighed so that its even size is the fair battle's (`FAIR` and `WAVES` in `js/province/config.js`), and then luck and the penalty are drawn once, when it starts. Attacks and claims ordered on the country map get the same penalty and luck on that map's own sums. Fights between computers are unchanged, and so are the modes with nothing to zoom into (province battles, country battles).
 
 ## Time dilation
 

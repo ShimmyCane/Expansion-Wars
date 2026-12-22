@@ -354,4 +354,5 @@ Unit battles
 - [ ] **Try it on a phone and iPad.** Only checked in headless Chromium, with mouse and simulated touch.
 - [x] **Stronger defenders** (convo v0.22 question 2): a fair battle takes 1.6 attackers for each defender in the open, up to 2.1 at a castle.
 - [x] **Difficulty in battle** (question 6): fair battles won about 100% on Easy, 80% on Medium, 50% on Hard. Measured by `tests/unit-fair.js`.
+- [x] **Zoomed-out penalty:** a fight you do not zoom into takes 25% more soldiers for the same 100, 80 and 50 in 100.
 - [x] **The battlefield is a piece of the map:** its water, woods, mountains, roads and bridges, the attackers' road, and villages, towns, cities and castles at their own size.
