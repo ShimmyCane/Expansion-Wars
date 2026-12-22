@@ -42,7 +42,7 @@
         W.log(cur, 'Difficulty changed to ' + DD[level].label + ' (the computer plays that way from now on).');
         difficultyButtons();
         W.changed('difficulty');
-      }, { pressed: (w.difficulty || 'easy') === level }));
+      }, { pressed: (w.difficulty || 'medium') === level }));
     });
   }
 
@@ -67,13 +67,11 @@
       sur.appendChild(document.createTextNode(' Surrender: a side outnumbered ' + XW.province.CONFIG.SURRENDER + ' to 1 gives up (you too)'));
       body.appendChild(sur);
     }
-    if (A.mode.turns) {
-      // The difficulty of the world being played. Changing it here changes how the computer plays from now on;
-      // the starting stocks were given when the world began.
-      body.appendChild(el('h3', '', 'Difficulty'));
-      lines.difficulty = el('div', 'row');
-      body.appendChild(lines.difficulty);
-    }
+    // The difficulty of the world being played. Changing it here changes how the computer plays from now on, and battles
+    // that have not started; the starting stocks were given when the world began.
+    body.appendChild(el('h3', '', 'Difficulty'));
+    lines.difficulty = el('div', 'row');
+    body.appendChild(lines.difficulty);
     body.appendChild(el('h3', '', 'World'));
     lines.world = el('p', 'small');
     body.appendChild(lines.world);

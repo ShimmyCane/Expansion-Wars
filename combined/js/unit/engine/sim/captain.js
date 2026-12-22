@@ -230,11 +230,11 @@
 
   // Steps away from an enemy, towards friends when there are any, over ground it can walk on.
   function stepBack(st, u, from, dt) {
-    var best = null, home = u.side === 0 ? -1 : u.side === 1 ? 1 : 0;
+    var best = null, f = K.forward(st, u.side);
     for (var k = 0; k < 8; k++) {
       var len = k > 3 ? 1.4142 : 1, x = u.x + DIRS[k][0] / len * 1.2, y = u.y + DIRS[k][1] / len * 1.2;
       if (!K.passableAt(st, x, y)) continue;
-      var s = K.dist(x, y, from.x, from.y) + 0.25 * home * (x - u.x) + 0.3 * K.terrainAt(st, x, y).speed;
+      var s = K.dist(x, y, from.x, from.y) - 0.25 * (f.x * (x - u.x) + f.y * (y - u.y)) + 0.3 * K.terrainAt(st, x, y).speed;
       st.units.forEach(function (v) {
         if (v.state !== 'active' || v === u) return;
         var dv = K.dist(x, y, v.x, v.y);
@@ -348,7 +348,7 @@
       return o.prog.some(function (p, t) { return p > B.urgent && t !== u.side && (o.owner === null || o.owner !== t) && !K.allied(st, t, u.side); });
     });
     if (losing) return false;
-    var way = function (v) { return u.side === 0 ? v.x : st.cols - v.x; }, me = way(u);
+    var f = K.forward(st, u.side), way = function (v) { return v.x * f.x + v.y * f.y; }, me = way(u);
     // Open ground is taken first and the army forms up on it. A walled place is gone into together: the army gathers outside.
     if (!K.insideWalls(st, g.x, g.y)) { if (!U.mounted && me < way(g) - 1) return false; }
     else if (me > way(g) - B.gather + 3 || (me < way(g) - B.gather && !close)) return false;
@@ -427,8 +427,8 @@
     u.target = null;
     if (formUp(st, u, null, g)) return;
     // Everyone has a place of their own by the goal: the line in front, the rest behind it.
-    var fwd = u.side === 0 ? 1 : u.side === 1 ? -1 : 0, k = (u.id * 7) % 5 - 2;
-    var gx = g.x + fwd * (U.melee && !U.mounted ? 0.8 : -1.6), gy = g.y + k * 0.9;
+    var f = K.forward(st, u.side), k = ((u.id * 7) % 5 - 2) * 0.9, on = U.melee && !U.mounted ? 0.8 : -1.6;
+    var gx = g.x + f.x * on - f.y * k, gy = g.y + f.y * on + f.x * k;
     if (u.holder || !K.passableAt(st, gx, gy)) { gx = g.x; gy = g.y; }
     if (K.dist(u.x, u.y, gx, gy) > (u.holder ? g.r * 0.5 : 0.5)) travel(st, u, gx, gy, speed, dt, true);
   }
@@ -436,7 +436,7 @@
   // The general leads from just behind the fighting: its soldiers strike half as hard again near it, and lose heart when it
   // falls. It strikes what comes close, and otherwise keeps up with the foremost of them. False when it is on its own.
   function lead(st, u, dt, hits) {
-    var B = C.CAPTAIN, back = u.side === 0 ? -1 : 1, best = null, foes = st.units.filter(function (e) { return e.state === 'active' && !K.allied(st, e.side, u.side) && st.seen[u.side][e.id]; });
+    var B = C.CAPTAIN, f = K.forward(st, u.side), best = null, foes = st.units.filter(function (e) { return e.state === 'active' && !K.allied(st, e.side, u.side) && st.seen[u.side][e.id]; });
     st.units.forEach(function (v) {
       if (v === u || v.side !== u.side || v.state !== 'active' || v.resting || v.general || C.UNIT[v.type].mounted || v.type === 'catapults') return;
       // The friend with the most friends round it, nearest to the enemy.
@@ -450,7 +450,7 @@
     var t = pick(st, u, function (e, d) { return d <= C.UNIT[u.type].range || (d <= B.leadReach && K.dist(e.x, e.y, best.v.x, best.v.y) <= B.leadReach); });
     if (t && u.morale > B.steady) { fight(st, u, t, dt, hits, 1); return true; }
     u.target = null;
-    var x = best.v.x + back * B.leadBack, y = best.v.y;
+    var x = best.v.x - f.x * B.leadBack, y = best.v.y - f.y * B.leadBack;
     if (!K.passableAt(st, x, y)) { x = best.v.x; y = best.v.y; }
     if (K.dist(u.x, u.y, x, y) > 0.6) travel(st, u, x, y, 1, dt, false);
     else fireInReach(st, u, hits);

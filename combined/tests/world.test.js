@@ -926,10 +926,56 @@ t.test('soldiers who come to a province with a battle on it wait until it is ove
   assert.ok(pair.target.fight || pair.target.owner === w.you);
 });
 
+t.test('a battlefield is a piece of the map: its water, mountains, roads and the way the attackers came', () => {
+  const { XW, V4 } = load(RULES);
+  const C = V4.CONFIG, seen = {};
+  [31, 12].map(s => XW.country.newWorld(s)).forEach(w => { const P = w.provs; P.filter(p => p.kind === 'province').forEach((p, i) => p.adj.filter(q => P[q].kind === 'province').slice(0, 2).forEach(q => {
+    p.tier = 'evtcf'[i % 5]; p.gar = 60;
+    const req = XW.unit.requestFor(w, q, p.id, 90, 0, [], []), R = XW.unit.fieldRect(w, p.id), L = req.land;
+    assert.strictEqual(V4.validateRequest(req).length, 0);
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(XW.unit.landFor(w, q, p.id))), JSON.parse(JSON.stringify(L)), 'the same place has the same ground');
+    // Lakes, mountains and forests are where the map has them (roads and rivers may cross).
+    const G = XW.core.geom, near = P.filter(t => t.kind === 'terrain' && Math.hypot(t.x - p.x, t.y - p.y) < 200);
+    for (let k = 0; k < 1600; k += 7) {
+      const pt = { x: R.x + (k % 50 + 0.5) * R.w / 50, y: R.y + (Math.floor(k / 50) + 0.5) * R.h / 32 }, t = near.find(c => G.inPoly(pt, c.cell));
+      if (!t) { assert.ok(!'vm'.includes(L.tiles[k]), 'no lake or mountain where the map has none'); continue; }
+      assert.ok(({ lake: 'vb', mountain: 'mdrb', forest: 'wdrb' })[t.terrain].includes(L.tiles[k]), t.terrain + ' is ' + L.tiles[k]);
+      seen[t.terrain] = true;
+    }
+    // The attackers start on the side they came from, and there is a way in.
+    const from = { x: P[q].x - p.x, y: P[q].y - p.y }, start = { x: L.from.x - L.at.x, y: L.from.y - L.at.y };
+    assert.ok(from.x * start.x + from.y * start.y > 0.9 * Math.hypot(from.x, from.y) * Math.hypot(start.x, start.y), 'from their own side');
+    const st = V4.createBattle(req, {});
+    assert.ok(V4._.flowField(st, L.at.x, L.at.y)[Math.floor(L.from.y) * 50 + Math.floor(L.from.x)] > 0, 'a way in');
+    st.units.forEach(u => assert.ok(V4._.passableAt(st, u.x, u.y), 'nobody starts in a wall or a lake'));
+    assert.strictEqual(!!st.field.interior, C.PLACE[p.tier].walls);
+  })); });
+  assert.deepStrictEqual(Object.keys(seen).sort(), ['forest', 'lake', 'mountain']);
+});
+
+t.test('walls and castles make a defender stronger, and the difficulty holds back the computer, not you', () => {
+  const { XW, V4 } = load(RULES), w = XW.country.newWorld(31), H = V4.CONFIG.HOME, D = XW.country.CONFIG.DIFFICULTY;
+  assert.ok(H.f > H.c && H.c > H.t && H.t > H.v);
+  w.difficulty = 'easy';
+  assert.deepStrictEqual(Array.from(XW.unit.strengthFor(w, 'f', 0)), [1, H.f * D.easy.battle]);
+  assert.deepStrictEqual(Array.from(XW.unit.strengthFor(w, 'f', 1)), [D.easy.battle, H.f]);
+  assert.deepStrictEqual(Array.from(XW.unit.strengthFor(w, 'e', null)), [1, 1], 'computer against computer');
+  w.difficulty = 'hard';
+  assert.deepStrictEqual(Array.from(XW.unit.strengthFor(w, 'e', 0)), [1, 1]);
+});
+
+t.test('fair battles: easy is won nearly always, and more often than hard', () => {
+  const { wins, FAIR } = require('./unit-fair');
+  const all = level => ['v', 'c'].reduce((s, tier) => s + [0, 1].reduce((n, you) => n + wins({ tier, you, ratio: FAIR[tier], n: 4, level, from: 501 }), 0), 0);
+  const easy = all('easy'), hard = all('hard');
+  assert.ok(easy >= 15, 'easy: ' + easy + ' of 16');
+  assert.ok(hard >= 4 && hard <= 12, 'hard: ' + hard + ' of 16');
+});
+
 t.test('captains beat the old brain, from both sides of the same battle', () => {
   const { duel } = require('./unit-bots');
-  const r = duel({ battles: 5, from: 301 });      // one on each kind of ground; node tests/unit-bots.js plays many more
-  assert.ok(r.wins >= 7, 'captains won ' + r.wins + ' of ' + r.games);
+  const r = duel({ battles: 10, from: 301 });     // two on each kind of ground; node tests/unit-bots.js plays many more
+  assert.ok(r.wins >= 13 && r.both[0] > r.both[1], 'captains won ' + r.wins + ' of ' + r.games);
 });
 
 t.done();

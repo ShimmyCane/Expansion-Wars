@@ -10,7 +10,7 @@ const OPEN = [0.85, 1, 1.15, 1.3, 1.5], WALLED = [0.35, 0.42, 0.5, 0.6, 0.7];
 
 function play(XW, V4, seed, brains, n, m, tier) {
   const w = play.world, a = w.provs.find(p => p.owner === w.you), d = w.provs[a.adj.find(q => w.provs[q].kind === 'province')];
-  d.tier = tier; d.gar = m; w.seed = seed;
+  d.tier = tier; d.gar = m; w.seed = seed; w.difficulty = 'hard';     // neither side is held back
   const req = XW.unit.requestFor(w, a.id, d.id, n, w.you, [], []);
   req.gen.brain = brains;
   const r = V4.runAuto(req);

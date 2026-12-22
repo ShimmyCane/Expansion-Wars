@@ -66,6 +66,8 @@
       var code = K.tileCode(st, b.x, b.y);
 
       var base = U.atk * a.atkMul;
+      if (st.gen.strength) base *= st.gen.strength[a.side] || 1;
+      if (st.gen.cover) base /= st.gen.cover[b.side] || 1;
       base *= auraMul(st, a);
       if (h.burst) base *= C.STRIKE.mul;
       if (K.fatigueOn(st)) base *= 1 - C.FATIGUE.atkLoss * a.fat / 100;

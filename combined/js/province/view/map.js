@@ -31,12 +31,7 @@
         D.svgText(layer, c.x, c.y, XW.country.CONFIG.TERRAIN[p.terrain].icon, { 'class': 'terrain-icon', 'font-size': 16 });
       }
     });
-    w.rivers.forEach(function (path) {
-      for (var s = 0; s < path.length - 1; s++) {
-        var e = G.sharedEdge(w.provs[path[s]].cell, w.provs[path[s + 1]].cell);
-        if (e) D.svg('line', { x1: e.a.x, y1: e.a.y, x2: e.b.x, y2: e.b.y, 'class': 'river' }, layer);
-      }
-    });
+    XW.unit.riverLines(w).forEach(function (l) { D.svg('line', { x1: l[0].x, y1: l[0].y, x2: l[1].x, y2: l[1].y, 'class': 'river' }, layer); });
     win.ids.forEach(function (id) {
       var p = w.provs[id];
       p.adj.forEach(function (q) {

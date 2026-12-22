@@ -10,10 +10,10 @@
   'use strict';
   var XW = window.XW, A = XW.app, W = XW.world, P = XW.province, D = XW.core, bus = XW.core.bus;
   var MW = 1000, MH = 640, ASPECT = MH / MW;
-  var FIELD = 44;          // how wide a battlefield is, in map units
-  var CLOSEST = 11;        // the narrowest view (a quarter of a battlefield)
+  var FIELD = XW.unit.FIELD; // how wide a battlefield is, in map units (unit/land.js cuts it from the map)
+  var CLOSEST = 22;        // the narrowest view (a fifth of a battlefield)
   // The camera widths at which the scale changes. Out is wider than in, so a small wobble does not flip back and forth.
-  var LINES = { province: { into: 500, out: 600 }, unit: { into: 84, out: 104 } };
+  var LINES = { province: { into: 500, out: 600 }, unit: { into: 150, out: 190 } };
   var NO_BATTLE = 100;     // as close as a province without a battle lets you
   var cam = { x: MW / 2, y: MH / 2, w: MW }, flight = null, push = 0, pushAt = null, refocusT = 0, rail = null, shown = '';
 
@@ -26,18 +26,17 @@
 
   // The battlefield's place on the map: centred on the province it is fought over.
   function field(w, prov) {
-    var p = w.provs[prov];
-    return { x: p.x - FIELD / 2, y: p.y - FIELD * ASPECT / 2, w: FIELD, h: FIELD * ASPECT };
+    return XW.unit.fieldRect(w, prov);
   }
   function battleProv(w) {
     if (w.battle) return w.battle.to;
     return w.view.scale === 'unit' && XW.unit.last ? XW.unit.last.battle.to : null;
   }
   // The whole battlefield of a province, a little to the left, so the rail lies beside it and not on it.
-  function onField(p) { return { x: p.x + FIELD * 0.045, y: p.y, w: FIELD * 1.12 }; }
+  function onField(w, p) { var f = field(w, p.id); return { x: f.x + f.w * 0.545, y: f.y + f.h / 2, w: FIELD * 1.12 }; }
   // The camera a scale starts from: the whole country, the land around the province, the whole field.
   function home(w, scale, prov) {
-    if (scale === 'unit') { var b = w.provs[battleProv(w)]; if (b) return onField(b); }
+    if (scale === 'unit') { var b = w.provs[battleProv(w)]; if (b) return onField(w, b); }
     if (scale === 'province') {
       var win = P.window(w, prov === undefined ? w.view.prov : prov);
       if (win) { var f = P.view.frame(win); return { x: f.x + f.w / 2, y: f.y + f.h / 2, w: free() ? Math.min(f.w, 440) : f.w }; }
@@ -73,7 +72,7 @@
   // How deep the camera is: 0 the country, 1 a province, 2 a battle, with level stretches so time is steady at each scale.
   function depthOf(width) {
     function ramp(a, b) { var t = clamp(Math.log(a / width) / Math.log(a / b), 0, 1); return t * t * (3 - 2 * t); }
-    return ramp(900, 440) + ramp(200, 60);
+    return ramp(900, 440) + ramp(300, 125);
   }
 
   // ---- Showing it ---------------------------------------------------------------------
@@ -116,7 +115,8 @@
     } else if (scale === 'province' && cam.w < LINES.unit.into) {
       var to = into(w, cam.x, cam.y), err = null;
       if (to !== null && !w.battle) err = XW.unit.startFight(w, w.provs[to]);
-      if (to === null || err) { if (err) A.toast(err); cam.w = NO_BATTLE; return; }
+      if (to === null) { cam.w = Math.max(cam.w, NO_BATTLE); return; }
+      if (err) { A.toast(err); cam.w = LINES.unit.into; return; }
       A.scales.enter('unit', to);
     } else if (scale === 'unit' && cam.w > LINES.unit.out) {
       A.scales.enter('province');
@@ -168,7 +168,7 @@
   // Moving about at province scale: the province nearest the middle becomes the one you are in.
   function refocus() {
     var w = W.get();
-    if (!free() || w.view.scale !== 'province' || flight || cam.w < LINES.unit.out) return;
+    if (!free() || w.view.scale !== 'province' || flight || cam.w < NO_BATTLE) return;
     var p = nearestProv(w, cam.x, cam.y), cur = w.provs[w.view.prov];
     if (p === null || p === w.view.prov) return;
     if (cur && Math.hypot(cur.x - cam.x, cur.y - cam.y) < Math.hypot(w.provs[p].x - cam.x, w.provs[p].y - cam.y) + 20) return;
@@ -335,7 +335,7 @@
     // The camera as the page opens on a scale: where it was, when that still fits the scale.
     start: function (w, scale) {
       var c = w.view.cam, h = home(w, scale);
-      var fits = c && c.w > 0 && free() && (scale === 'country' ? c.w > LINES.province.into : scale === 'province' ? c.w <= LINES.province.out && c.w >= LINES.unit.into &&
+      var fits = c && c.w > 0 && free() && (scale === 'country' ? c.w > LINES.province.into : scale === 'province' ? c.w <= LINES.province.out && c.w >= NO_BATTLE &&
         nearestProv(w, c.x, c.y) === w.view.prov : false);
       cam = fits ? { x: c.x, y: c.y, w: c.w } : h;
       flight = null; push = 0;

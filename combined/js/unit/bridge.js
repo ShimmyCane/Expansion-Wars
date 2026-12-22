@@ -51,6 +51,14 @@
     return out;
   }
 
+  // How hard each side strikes, [attacker, defender]: the defender's edge on its own ground (HOME in unit/engine/config.js),
+  // and the difficulty, which weakens the computer's side of a battle you are in (battle, in country/config.js DIFFICULTY).
+  U.strengthFor = function (w, tier, you) {
+    var s = [1, V4.CONFIG.HOME[tier]], D = XW.country.CONFIG.DIFFICULTY[w.difficulty || 'medium'];
+    if (you !== null) s[1 - you] *= D.battle;
+    return s;
+  };
+
   // The battle request for `count` soldiers from province `from` attacking province `to`. attOwner is who attacks (it is
   // the owner of `from` unless a fight says otherwise); the defender is whoever holds `to` now, with its garrison.
   U.requestFor = function (w, from, to, count, attOwner, attGens, defGens) {
@@ -70,8 +78,9 @@
         nation: W.ownerName(w, d.owner), province: to, pool: def, population: 0,
         settlement: W.TIERS[d.tier].settlement, units: army('defender', def, grain, 'engage', gD.length), generals: gD
       },
-      border: { river: river, road: true },
+      border: { river: river, road: true }, land: U.landFor(w, from, to),
       gen: {
+        strength: U.strengthFor(w, d.tier, you), cover: [1, V4.CONFIG.HOME[d.tier]],
         brain: 'captain',      // each unit thinks for itself (unit/engine/sim/captain.js)
         size: 'small', river: river ? 'fords' : 'none', roads: true, grass: true,
         woods: woods, walls: walls, fatigue: true, facing: true, ambush: 'auto', approach: 'mixed', gates: 3

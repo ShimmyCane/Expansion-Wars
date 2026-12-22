@@ -25,6 +25,7 @@
 
   // The ground has its own seed (req.geoSeed), so a new geography keeps the armies and orders.
   V4.buildField = function (req) {
+    if (req.land) return V4.landField(req);          // cut from the map (land.js)
     var rng = V4.rng(req.geoSeed || req.seed || 1);
     var gen = V4.genOf(req);
     var size = C.SIZE[gen.size] || C.SIZE.small;

@@ -36,6 +36,8 @@
       });
       if (!(req.third.pool >= 0)) bad.push('third.pool must be a number of 0 or more');
     }
+    var land = req.land;
+    if (land && (typeof land.tiles !== 'string' || land.tiles.length !== C.COLS * C.ROWS || !land.at || !land.from)) bad.push('land must have its tiles, its place and where the attackers come from');
     var teams = req.third ? 3 : 2;
     if (req.you !== undefined && (req.you === null ? false : (req.you < 0 || req.you >= teams || req.you % 1 !== 0))) {
       bad.push('you must be the attacker, the defender' + (teams === 3 ? ' or the third team' : ''));
@@ -53,6 +55,10 @@
       Object.keys(req.gen).forEach(function (k) {
         if (!(k in C.GEN)) bad.push('generator has an unknown option: ' + k);
         else if (C.GEN_OPTIONS[k] && C.GEN_OPTIONS[k].indexOf(req.gen[k]) < 0) bad.push('generator ' + k + ' cannot be ' + req.gen[k]);
+      });
+      ['strength', 'cover'].forEach(function (k) {
+        var S = req.gen[k];
+        if (S && !(Array.isArray(S) && S.length >= 2 && S.every(function (v) { return v > 0; }))) bad.push('generator ' + k + ' must be a list of numbers over 0, one for each side');
       });
       if (req.gen.facing !== undefined && typeof req.gen.facing !== 'boolean') bad.push('generator facing must be on or off');
       if (req.gen.roads !== undefined && typeof req.gen.roads !== 'boolean') bad.push('generator roads must be on or off');

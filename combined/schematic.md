@@ -9,7 +9,7 @@ One game in three zoom levels. Zoom in from the country to a province, and from 
 
 ## Zoom: one camera
 
-One camera (`js/app/zoom.js`) looks at the map in map units, from the whole country down to a quarter of a battlefield. Every scale shows what the camera sees, so crossing from one to the next is a change of detail, not of picture. A battlefield lies at its place in its province, with the province drawn round it.
+One camera (`js/app/zoom.js`) looks at the map in map units, from the whole country down to a fifth of a battlefield. Every scale shows what the camera sees, so crossing from one to the next is a change of detail, not of picture. A battlefield lies at its place in its province, with the province drawn round it.
 
 - **Wheel or two fingers** zoom about that point. **Dragging open ground** (or two fingers) moves the map. In a battle a one-finger drag is for orders. The **rail** on the map has + and −, a stop for each scale, full screen, and how fast time goes.
 - The scale changes when the view gets narrower than 500 (province) or 84 (battle) map units, and changes back at 600 and 104, so it does not flicker at the line.
@@ -72,9 +72,15 @@ Every unit in a world battle has a captain (`js/unit/engine/sim/captain.js`, num
 - **Targets** by match-up, distance, weakness and who else is on it. **Ways** by road and ford, clear of enemies that beat it. Shooters step back from slower attackers. Someone always stands on the flag. The general leads from behind the line. Shaken units fall back to recover.
 - It only knows what its side can see, and draws no random numbers, so battles still rebuild exactly.
 
-Bots test this: `node tests/unit-bots.js` plays captains against the old brain, each battle twice with the sides swapped. Captains win about 82 to 84% of battles on seeds they were not tuned on. When only one brain wins a battle from both sides, it is the captains about every time (32 to 0 in 50 pairs). Most of it comes from formations; tuning the other numbers hardly mattered.
+Bots test this: `node tests/unit-bots.js` plays captains against the old brain, each battle twice with the sides swapped. On ground cut from the map, captains win 76% of 160 battles on seeds they were not tuned on, and when only one brain wins a battle from both sides it is always the captains (42 to 0).
 
-With captains on both sides, equal armies in the open go to the attacker about 3 times in 4 (about half with the old brain), and walls hold against about 2 to 1 (2.5 to 1 before).
+### The battlefield is a piece of the map
+
+A battlefield is the ground round its province, 110 map units wide (`js/unit/land.js`): the same lakes, forests, mountains and rivers, the roads to its neighbours with bridges over water, and the attackers on the road they came by. The ground is kept in the battle's request (`land`), so a saved battle rebuilds the same. The engine (`js/unit/engine/land.js`) puts the place on it by tier (`PLACE`): crossroads, an open village of houses, a walled town, a bigger city, a castle with two gates. Copses and tall grass are added, the same every time for the same place. Requests without `land` still get a generated field.
+
+### Fair battles and difficulty
+
+A defender on its own ground strikes harder and is hurt less, by tier (`HOME`). An even match between equal captains takes about 1.6 attackers for each defender at a crossroads or village, 1.8 at a town, 1.95 at a city and 2.1 at a castle. That size is a **fair battle**. The difficulty sets how hard the computer's units strike in a battle you are in (`battle` in `DIFFICULTY`): with your captains left to themselves you win about 100% of fair battles on Easy, 80% on Medium and 50% on Hard. `node tests/unit-fair.js` measures it. Fights settled without a battle are not changed by the difficulty.
 
 ## Time dilation
 

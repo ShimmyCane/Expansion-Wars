@@ -29,6 +29,12 @@
   function facingOn(st) { return !!st.gen.facing && st.scale !== 'village'; }
   function fatigueOn(st) { return !!st.gen.fatigue; }
 
+  // The way a side goes to meet the enemy, as a unit vector: across the field from the west, unless the ground says otherwise.
+  function forward(st, side) {
+    var d = st.field.dir || { x: 1, y: 0 }, s = side === 0 ? 1 : side === 1 ? -1 : 0;
+    return { x: d.x * s, y: d.y * s };
+  }
+
   // Teams that are allied with each other (a team is allied with itself).
   function allied(st, a, b) { return a === b || !!st.allied[a][b]; }
   function isPlayer(st, u) { return st.you !== null && u.side === st.you; }
@@ -97,6 +103,7 @@
   }
 
   K.zeroTypes = zeroTypes;
+  K.forward = forward;
   K.clamp = clamp;
   K.dist = dist;
   K.wrap = wrap;

@@ -9,7 +9,7 @@ const ROOT = path.join(__dirname, '..', 'js');
 
 // The unit battle engine: no DOM, no world. Runs on its own.
 const ENGINE = [
-  'unit/engine/config', 'unit/engine/field',
+  'unit/engine/config', 'unit/engine/field', 'unit/engine/land',
   'unit/engine/sim/base', 'unit/engine/sim/vision', 'unit/engine/sim/move', 'unit/engine/sim/combat', 'unit/engine/sim/captain',
   'unit/engine/sim/decide', 'unit/engine/sim/damage', 'unit/engine/sim/objectives', 'unit/engine/sim/end',
   'unit/engine/sim/plan', 'unit/engine/sim/api', 'unit/engine/sim/commands', 'unit/engine/sim/result',
@@ -23,7 +23,7 @@ const RULES = [
   'country/config', 'country/query', 'country/route', 'country/build', 'country/diplomacy',
   'country/war', 'country/economy', 'country/move', 'country/ai', 'country/turn', 'country/mapgen',
   'province/config', 'province/scene', 'province/rules', 'province/split', 'province/ai'
-].concat(ENGINE).concat(['unit/bridge']);
+].concat(ENGINE).concat(['unit/land', 'unit/bridge']);
 
 // A fresh sandbox with the listed files loaded. localStorage is a plain in-memory stand-in.
 function load(files) {

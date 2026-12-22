@@ -14,7 +14,9 @@ Every file is small and does one job. Rules files take the world as an argument 
 | Battle numbers (unit types, damage, morale) | `js/unit/engine/config.js` |
 | How soldiers become a battle army, and the result goes back | `js/unit/bridge.js` |
 | What happens when a province changes hands (all scales) | `js/world/rules.js` (`capture`) |
-| The zoom: where scales change, how far in and out, gestures, the rail | `js/app/zoom.js` (`LINES`, `FIELD`) |
+| The zoom: where scales change, how far in and out, gestures, the rail | `js/app/zoom.js` (`LINES`) |
+| The ground of a battlefield, cut from the map | `js/unit/land.js`; settlements by size: `PLACE` in `js/unit/engine/config.js` |
+| Defenders' edge, and how hard each difficulty is in battle | `HOME` in `js/unit/engine/config.js`, `battle` in `js/country/config.js` |
 | How units think in a battle | `js/unit/engine/sim/captain.js`, `CAPTAIN` in `js/unit/engine/config.js` |
 | What a transition between scales does | `js/app/scales.js` |
 | Which scales each mode shows, and each mode's save | `js/app/modes.js` (`MODES`) |
@@ -62,5 +64,6 @@ node tests/world.test.js        # the world across scales: turns, dilation, capt
 node tests/unit-engine.test.js  # the battle engine (the V4 tests, on the split files)
 node tests/modes.test.js        # the campaign and the three battle modes: scales, saves, unit battles, country turns
 node tests/unit-balance.js 12   # the battle balance matrix (the old brain)
+node tests/unit-fair.js 24 medium '{}' 0 fair   # how often you win a fair battle
 node tests/unit-bots.js 60      # bots: captains against the old brain, both ways round
 ```

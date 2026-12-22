@@ -63,6 +63,7 @@
       if (t === 1) { if (req.defender.ai !== false && !(K.smart(st, 1) && !field.interior)) K.planDefender(st); else if (!K.smart(st, 1)) K.marchOn(st, 1); }
       else if (!K.smart(st, t)) K.marchOn(st, t);   // captains find their own way to the objective
     }
+    if (field.land) st.units.forEach(function (u) { var f = K.forward(st, u.side); u.dir = Math.atan2(f.y, f.x); });
     K.computeVision(st);
     K.checkEnd(st);
     return st;

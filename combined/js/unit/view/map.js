@@ -9,10 +9,61 @@
     f: '#c9e7f5', t: '#dcc7a0', x: '#8d857c', y: '#b48c55'
   };
 
+  // A battlefield cut from the map: soft-edged ground, trees, peaks and houses, and the walls of the place fought over.
+  var clips = 0;
+  function drawLand(layer, st, T) {
+    var F = st.field, at = {}, i, w = st.cols * T, h = st.rows * T;
+    function add(k, c, r) { (at[k] = at[k] || []).push({ x: (c + 0.5) * T, y: (r + 0.5) * T, n: (c * 7 + r * 13) % 5 }); }
+    for (i = 0; i < F.tiles.length; i++) add(F.tiles[i], i % st.cols, Math.floor(i / st.cols));
+    function blobs(list, r, fill) {
+      if (!list) return;
+      D.svg('path', { fill: fill, d: list.map(function (p) { return 'M' + (p.x - r) + ' ' + p.y + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0'; }).join('') }, layer);
+    }
+    function shapes(list, fill, d) { if (list && list.length) D.svg('path', { fill: fill, d: list.map(d).join('') }, layer); }
+    D.svg('rect', { x: 0, y: 0, width: w, height: h, fill: TILE_COLOUR.g, 'fill-opacity': 0.75 }, layer);   // whose land it is shows through
+    var id = 'field-clip-' + (++clips), clip = D.svg('clipPath', { id: id }, layer), all = D.svg('g', { 'clip-path': 'url(#' + id + ')' }, layer), outer = layer;
+    D.svg('rect', { x: 0, y: 0, width: w, height: h }, clip);
+    layer = all;
+    function strokes(list, width, colour) {
+      list.forEach(function (l) { D.svg('line', { x1: l[0] * T, y1: l[1] * T, x2: l[2] * T, y2: l[3] * T, stroke: colour, 'stroke-width': width * T, 'stroke-linecap': 'round' }, layer); });
+    }
+    var GROUND = { forest: '#8fb873', mountain: '#a9a294', lake: TILE_COLOUR.v };
+    blobs(at.h, T * 0.8, TILE_COLOUR.h);
+    blobs(at.w, T * 0.85, GROUND.forest);
+    F.lines.cells.forEach(function (c) { D.svg('polygon', { points: c.pts.map(function (q) { return q[0] * T + ',' + q[1] * T; }).join(' '), fill: GROUND[c.t] || TILE_COLOUR.g }, layer); });
+    strokes(F.lines.rivers, 2.2, TILE_COLOUR.r);
+    strokes(F.lines.roads, 1.1, TILE_COLOUR.d);
+    shapes(at.b, TILE_COLOUR.b, function (p) { return 'M' + (p.x - T * 0.55) + ' ' + (p.y - T * 0.55) + 'h' + T * 1.1 + 'v' + T * 1.1 + 'h' + -T * 1.1 + 'z'; });
+    if (F.interior) {
+      D.svg('rect', { x: (F.interior.x0 - 0.5) * T, y: (F.interior.y0 - 0.5) * T, width: (F.interior.x1 - F.interior.x0 + 1) * T, height: (F.interior.y1 - F.interior.y0 + 1) * T, fill: TILE_COLOUR.t }, layer);
+      blobs((at.d || []).filter(function (p) { return p.x > F.interior.x0 * T && p.x < F.interior.x1 * T && p.y > F.interior.y0 * T && p.y < F.interior.y1 * T; }), T * 0.6, TILE_COLOUR.d);
+    }
+    // Trees and peaks: one to a tile or fewer, a little off the grid.
+    shapes((at.w || []).filter(function (p) { return p.n !== 0; }), TILE_COLOUR.w, function (p) { return 'M' + (p.x - 8 + p.n) + ' ' + (p.y + 7) + 'l7 -17l7 17z'; });
+    var peaks = (at.m || []).filter(function (p) { return p.n === 1; });
+    shapes(peaks, '#7d766b', function (p) { return 'M' + (p.x - 18) + ' ' + (p.y + 14) + 'l18 -34l18 34z'; });
+    shapes(peaks, '#ffffff', function (p) { return 'M' + (p.x - 6) + ' ' + (p.y - 9) + 'l6 -11l6 11z'; });
+    // Houses; a castle has its keep in the middle.
+    F.houses.forEach(function (o) {
+      var x = o.x * T, y = o.y * T;
+      D.svg('rect', { x: x - 8, y: y - 4, width: 16, height: 12, fill: '#f3e6cc', stroke: '#6b5a45', 'stroke-width': 1 }, layer);
+      D.svg('path', { d: 'M' + (x - 11) + ' ' + (y - 3) + 'l11 -10l11 10z', fill: '#b5573f', stroke: '#6b5a45', 'stroke-width': 1 }, layer);
+    });
+    // Walls and gates, with a tower at each corner.
+    shapes(at.x, TILE_COLOUR.x, function (p) { return 'M' + (p.x - T / 2) + ' ' + (p.y - T / 2) + 'h' + (T + 0.5) + 'v' + (T + 0.5) + 'h' + -(T + 0.5) + 'z'; });
+    shapes(at.y, TILE_COLOUR.y, function (p) { return 'M' + (p.x - T / 2) + ' ' + (p.y - T / 2) + 'h' + (T + 0.5) + 'v' + (T + 0.5) + 'h' + -(T + 0.5) + 'z'; });
+    if (F.interior) [F.interior.x0 - 0.5, F.interior.x1 + 0.5].forEach(function (x) {
+      [F.interior.y0 - 0.5, F.interior.y1 + 0.5].forEach(function (y) { D.svg('circle', { cx: x * T, cy: y * T, r: T * 0.9, fill: '#6f6860', stroke: '#4e4942', 'stroke-width': 2 }, layer); });
+    });
+    layer = outer;
+    F.objectives.forEach(function (o) { D.svg('circle', { cx: o.x * T, cy: o.y * T, r: window.V4.CONFIG.HOLD_RADIUS * T, 'class': 'objective' }, layer); });
+  }
+
   // Tiles, in runs of the same ground along each row (far fewer shapes than one per tile).
   U.view.drawField = function (layer, st) {
     var T = window.V4.CONFIG.TILE;
     D.clear(layer);
+    if (st.field.land) { drawLand(layer, st, T); return; }
     for (var r = 0; r < st.rows; r++) {
       var c = 0;
       while (c < st.cols) {

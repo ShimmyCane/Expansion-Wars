@@ -23,10 +23,12 @@
     // Difficulty, chosen when a campaign starts. you / ai: added to the starting stocks. hard: the computer expands as
     // fast as it can, and once there is no land left to claim it goes to war, picking the neighbour it outmatches most
     // (HARD_RATIO) and leaving alone one that is already fighting two or more (no ganging up).
+    // battle: how hard the computer's units strike in a battle you are in (1 is as hard as yours). With your captains left to
+    // themselves you win about 100%, 80% and 50% of fair battles: node tests/unit-fair.js measures it.
     DIFFICULTY: {
-      easy: { label: 'Easy', you: { food: 200 }, ai: {}, hard: false, note: 'You start with 200 more food. The computer plays as it always has.' },
-      medium: { label: 'Medium', you: {}, ai: {}, hard: false, note: 'No extra resources for anyone. The computer plays as it always has.' },
-      hard: { label: 'Hard', you: {}, ai: {}, hard: true, note: 'No extra resources. The computer expands as fast as it can, then goes to war strategically.' }
+      easy: { label: 'Easy', battle: 0.25, you: { food: 200 }, ai: {}, hard: false, note: 'You start with 200 more food. You win every fair battle.' },
+      medium: { label: 'Medium', battle: 0.69, you: {}, ai: {}, hard: false, note: 'No extra resources for anyone. You win about 8 fair battles in 10.' },
+      hard: { label: 'Hard', battle: 1, you: {}, ai: {}, hard: true, note: 'No extra resources. The computer expands as fast as it can, then goes to war strategically. A fair battle can go either way.' }
     },
     HARD_RATIO: 1.3,
     OFFER_TURNS: 2,                  // a ceasefire offered to you stands for this many turns, then lapses

@@ -101,6 +101,7 @@
       f: { label: 'Ford',       speed: 0.8, def: 1.0, noCharge: false },
       b: { label: 'Bridge',     speed: 1.2, def: 1.0, noCharge: true },
       t: { label: 'Town',       speed: 0.8, def: 1.2, noCharge: true },
+      m: { label: 'Mountain',   speed: 0,   def: 1.0, noCharge: true,  impassable: true },
       x: { label: 'Wall',       speed: 0,   def: 1.0, noCharge: true,  impassable: true },
       y: { label: 'Gate',       speed: 0.8, def: 1.2, noCharge: true }
     },
@@ -196,6 +197,18 @@
       avoid: 3, avoidCost: 6,   // the ground near an enemy that beats it: tiles, and how much longer it seems
       think: 20             // steps between new looks at where the danger is
     },
+    // The place fought over on a battlefield cut from the map (engine/land.js), by tier: half its width and height in tiles,
+    // walls and at most how many gates, how many units fit inside, and houses.
+    PLACE: {
+      e: { name: 'the crossroads', hx: 2, hy: 2, walls: false, gates: 0, cap: 0, houses: 0 },
+      v: { name: 'the village', hx: 5, hy: 4, walls: false, gates: 0, cap: 0, houses: 7 },
+      t: { name: 'the town', hx: 5, hy: 4, walls: true, gates: 4, cap: 8, houses: 8 },
+      c: { name: 'the city', hx: 7, hy: 6, walls: true, gates: 4, cap: 10, houses: 18 },
+      f: { name: 'the castle', hx: 6, hy: 6, walls: true, gates: 2, cap: 12, houses: 5 }
+    },
+    // The defender knows the ground: its units strike this many times as hard, and are hurt this many times less, by
+    // the province's tier. node tests/unit-fair.js shows what it comes to in soldiers.
+    HOME: { e: 1, v: 1, t: 1.15, c: 1.35, f: 1.75 },
     // A general is a squad of heavy cavalry (an army of 100 has one, 500 two). Its own units within RADIUS tiles strike MUL
     // times as hard; each of its stars adds STAR to that and to its own strength. If a general is destroyed, every unit
     // of its side loses LOSS morale.
@@ -206,6 +219,8 @@
 
     // Battlefield generator defaults. The setup screen starts from these; the request carries the chosen values.
     GEN: {
+      strength: null,       // how hard each side strikes, [attacker, defender]; null is [1, 1] (unit/bridge.js sets it)
+      cover: null,          // how many times less each side is hurt, the same way
       size: 'large',        // small (one screen) or large (2 x 2 with a mini map)
       gates: 3,             // openings in each settlement wall: 2, 3 or 4
       river: 'bridges',     // none, fords (shallow crossings) or bridges (deep water, bridges only)

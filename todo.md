@@ -352,4 +352,6 @@ Unit battles
 - [x] **Battle page:** drag a unit to send it, drag a box round several, tap or drag onto an enemy to attack, draw a curved path; health, morale, facing, ranges and routes on the map; a list of your units and what each is doing.
 - [x] **Captains:** each unit picks targets, ways and formations for itself, and obeys orders. Tested by bots.
 - [ ] **Try it on a phone and iPad.** Only checked in headless Chromium, with mouse and simulated touch.
-- [ ] **Attackers have the edge** in even open battles (about 3 in 4) now that both sides have captains. Decide: convo v0.22 question 2.
+- [x] **Stronger defenders** (convo v0.22 question 2): a fair battle takes 1.6 attackers for each defender in the open, up to 2.1 at a castle.
+- [x] **Difficulty in battle** (question 6): fair battles won about 100% on Easy, 80% on Medium, 50% on Hard. Measured by `tests/unit-fair.js`.
+- [x] **The battlefield is a piece of the map:** its water, woods, mountains, roads and bridges, the attackers' road, and villages, towns, cities and castles at their own size.
