@@ -72,6 +72,14 @@
     body.appendChild(el('h3', '', 'Difficulty'));
     lines.difficulty = el('div', 'row');
     body.appendChild(lines.difficulty);
+    if (A.can('unit')) {
+      var three = el('label', 'check'), tick = el('input');
+      tick.type = 'checkbox'; tick.checked = XW.unit.view3d.on();
+      tick.addEventListener('change', function () { XW.unit.view3d.change(tick.checked); });
+      three.appendChild(tick);
+      three.appendChild(document.createTextNode(' 3D battlefield (turn it off if battles run slowly)'));
+      body.appendChild(three);
+    }
     body.appendChild(el('h3', '', 'World'));
     lines.world = el('p', 'small');
     body.appendChild(lines.world);

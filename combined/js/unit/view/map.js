@@ -104,9 +104,12 @@
     });
   }
 
+  // over: the soldiers themselves are drawn in 3D under this, so a unit here is a ring on the ground and a badge above it.
   // colours: the CSS owner class for each side. ui.sel: the ids of the selected units (their orders are drawn too).
-  U.view.drawUnits = function (layer, st, ui, colours) {
+  U.view.shown = shown;
+  U.view.drawUnits = function (layer, st, ui, colours, over) {
     var T = window.V4.CONFIG.TILE, I = window.V4.INSIGNIA, sel = ui.sel || [];
+    var z = over ? Math.max(0.4, Math.min(1, XW.app.zoom.width() / XW.app.zoom.FIELD)) : 1;      // badges keep their size on the screen
     D.clear(layer);
     // Orders of the selected units, under the units: the way they will go, their target, and how far they shoot.
     sel.forEach(function (id) {
@@ -127,10 +130,14 @@
       var on = sel.indexOf(u.id) >= 0, hit = st.tick - u.lastHitTick < 6;
       var g = D.svg('g', { 'class': 'unit' + (u.state === 'routing' ? ' routing' : '') + (on ? ' sel' : '') + (hit ? ' hit' : ''), 'data-id': u.id,
         transform: 'translate(' + (u.x * T).toFixed(1) + ',' + (u.y * T).toFixed(1) + ')' }, layer);
-      if (on) D.svg('circle', { r: 23, 'class': 'halo' }, g);
+      if (over) {
+        D.svg('circle', { r: 25, 'class': on ? 'foot on' : 'foot', 'stroke-width': (on ? 3 : 1.5) * z }, g);
+        if (st.gen.facing) D.svg('path', { d: 'M0 -6 L8 0 L0 6 Z', 'class': 'front', transform: 'rotate(' + (u.dir * 180 / Math.PI).toFixed(0) + ') translate(26,0) scale(' + z + ')' }, g);
+        g = D.svg('g', { transform: 'translate(0,-' + (24 + 13 * z) + ') scale(' + 0.68 * z + ')' }, g);      // the badge, over their heads
+      } else if (on) D.svg('circle', { r: 23, 'class': 'halo' }, g);
       D.svg('circle', { r: 17, 'class': 'ring ' + colours[u.side], stroke: '#fff' }, g);
       // The front of the unit: a side or a back turned to the enemy is hit harder.
-      if (st.gen.facing) D.svg('path', { d: 'M17 -6 L25 0 L17 6 Z', 'class': 'front', transform: 'rotate(' + (u.dir * 180 / Math.PI).toFixed(0) + ')' }, g);
+      if (st.gen.facing && !over) D.svg('path', { d: 'M17 -6 L25 0 L17 6 Z', 'class': 'front', transform: 'rotate(' + (u.dir * 180 / Math.PI).toFixed(0) + ')' }, g);
       D.svgText(g, 0, -1, I.animal[u.type], { 'font-size': 19 });
       // Men left (the bar) and morale (the thin line under it): red when it is about to break.
       var men = Math.max(0, u.people / u.start), mood = Math.max(0, u.morale / 100);
@@ -142,7 +149,7 @@
       if (u.side === st.you && u.resting) D.svgText(g, -16, -14, '💤', { 'font-size': 11 });
       if (u.side === st.you && u.strikePrompt) D.svgText(g, -16, -14, '❗', { 'font-size': 14 });
     });
-    drawShots(layer, st, T);
+    if (!over) drawShots(layer, st, T);
   };
 
   // The battle being fought, small, at its place on the country and province maps. The ground is drawn once and kept.

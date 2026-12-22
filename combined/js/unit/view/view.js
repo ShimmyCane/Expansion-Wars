@@ -19,11 +19,21 @@
     return ui.sel.map(find);
   }
 
+  function drawUnits() { U.view.drawUnits(units, st, ui, U.view.colours(battle), U.view3d.showing()); }
+  // The 3D picture is up: the flat ground goes, and what is drawn on it moves over the picture.
+  function to3d(over) {
+    D.clear(field); D.clear(units);
+    over.appendChild(units); over.appendChild(marks);
+    st.field.objectives.forEach(function (o) { D.svg('circle', { cx: o.x * T(), cy: o.y * T(), r: window.V4.CONFIG.HOLD_RADIUS * T(), 'class': 'objective' }, field); });
+    over.insertBefore(field, units);
+    drawUnits();
+  }
+
   function redraw() {
     var w = W.get();
     if (!st) return;
     chosen();
-    U.view.drawUnits(units, st, ui, U.view.colours(battle));
+    drawUnits();
     drawBar(w, true);
     U.view.drawCard(card, w, st, battle, ui, act);
     A.mini.draw(mini, w, XW.province.window(w, w.view.prov));
@@ -198,17 +208,20 @@
       D.svg('rect', { x: 0, y: 0, width: st.cols * T(), height: st.rows * T(), 'class': 'edge' }, field);
       bind();
       redraw();
+      U.view3d.show(svgEl, st, U.view.colours(battle), to3d);
       return true;
     },
     // Leaving: the battle goes on under its captains (unit/bridge.js U.run).
-    hide: function () { st = null; press = null; },
+    hide: function () { st = null; press = null; U.view3d.hide(); },
+    redo: function () { var s = ui.sel; if (st && A.views.unit.show(W.get())) act.select(s); },
     render: function () { redraw(); },
     // In a battle a drag is always yours to order with: two fingers (or the right button) move the map.
     grabs: function () { return true; },
     tick: function (w, dt) {
       if (!st) return;
+      U.view3d.draw(st, dt, U.view.shown);
       if (st.done) return;
-      U.view.drawUnits(units, st, ui, U.view.colours(battle));
+      drawUnits();
       if (ui.sel.length !== chosen().length) drawBar(w, true); else drawBar(w);
       cardT += dt;
       if (cardT > 0.5) { cardT = 0; U.view.drawCard(card, w, st, battle, ui, act); }

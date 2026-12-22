@@ -15,6 +15,7 @@ Every file is small and does one job. Rules files take the world as an argument 
 | How soldiers become a battle army, and the result goes back | `js/unit/bridge.js` |
 | What happens when a province changes hands (all scales) | `js/world/rules.js` (`capture`) |
 | The zoom: where scales change, how far in and out, gestures, the rail | `js/app/zoom.js` (`LINES`) |
+| The 3D battle: ground and buildings, soldiers, camera | `js/unit/view/scene.js`, `troops.js`, `three.js` (three.js itself is in `vendor/`) |
 | The ground of a battlefield, cut from the map | `js/unit/land.js`; settlements by size: `PLACE` in `js/unit/engine/config.js` |
 | Defenders' edge, and how hard each difficulty is in battle | `HOME` in `js/unit/engine/config.js`, `battle` in `js/country/config.js` |
 | How units think in a battle | `js/unit/engine/sim/captain.js`, `CAPTAIN` in `js/unit/engine/config.js` |

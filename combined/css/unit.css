@@ -34,3 +34,13 @@
 .roster .mood { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--ally); }
 .roster .mood.low { background: var(--war); }
 .result { font-size: 18px; font-weight: 700; }
+/* The 3D battle (js/unit/view/three.js): a picture over the flat map, and the marks over the picture. Touches go to the map. */
+.field-3d, .field-over { position: absolute; pointer-events: none; }
+.field-3d { animation: rise 0.5s ease-out; }
+@keyframes rise { from { opacity: 0; } }
+.foot { fill: none; stroke: rgba(255, 255, 255, 0.4); }
+.foot.on { fill: rgba(255, 255, 255, 0.16); stroke: #fff; }
+.unit.hit .foot { stroke: var(--war); }
+.field-over .order, .field-over .reach { stroke: #fff; }
+.field-over .order.attack { stroke: #ff6b6b; }
+.field-over .objective { stroke: rgba(255, 255, 255, 0.85); }

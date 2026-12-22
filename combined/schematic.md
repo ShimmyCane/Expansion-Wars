@@ -78,6 +78,14 @@ Bots test this: `node tests/unit-bots.js` plays captains against the old brain, 
 
 A battlefield is the ground round its province, 110 map units wide (`js/unit/land.js`): the same lakes, forests, mountains and rivers, the roads to its neighbours with bridges over water, and the attackers on the road they came by. The ground is kept in the battle's request (`land`), so a saved battle rebuilds the same. The engine (`js/unit/engine/land.js`) puts the place on it by tier (`PLACE`): crossroads, an open village of houses, a walled town, a bigger city, a castle with two gates. Copses and tall grass are added, the same every time for the same place. Requests without `land` still get a generated field.
 
+### The 3D battlefield
+
+A battle is drawn with three.js (`vendor/three.min.js`, r160, MIT; kept in the repo, since the page has no build step and must open from disk). `js/unit/view/scene.js` makes the ground, water, trees, houses, walls and bridges from the same data as the flat drawing; `troops.js` shows each unit as a squad of figures that shrinks as it loses men; `three.js` holds the camera and the drawing.
+
+The camera looks down at 50 degrees without perspective, and the picture is stretched so the ground falls exactly on the flat map. So the zoom from the country stays seamless, and taps, drags and routes work as on the flat map, which still lies under the picture and takes the touches. Rings, bars and badges are drawn over it.
+
+The flat map is used without WebGL, with 3D off in ⚙️, on battles saved before the ground was cut from the map, and when a device cannot keep up: first the picture gets coarser, then the shadows go, then the flat map comes back. The small battle on the province and country maps is always flat.
+
 ### Fair battles and difficulty
 
 A defender on its own ground strikes harder and is hurt less, by tier (`HOME`). An even match between equal captains takes about 1.6 attackers for each defender at a crossroads or village, 1.8 at a town, 1.95 at a city and 2.1 at a castle. That size is a **fair battle**. The difficulty sets how hard the computer's units strike in a battle you are in (`battle` in `DIFFICULTY`): with your captains left to themselves you win about 100% of fair battles on Easy, 80% on Medium and 50% on Hard. `node tests/unit-fair.js` measures it.

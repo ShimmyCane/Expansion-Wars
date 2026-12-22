@@ -31,6 +31,8 @@
 ## Also asked
 
 - As you zoom in, the unit map should still reflect the larger map: where armies come in from, water, woods, streets, and the scale of villages and castles. Built: the battlefield is cut from the map.
+- A fight you do not zoom into: 25% more soldiers for the same 100, 80 and 50 in 100. Built.
+- A significant three.js improvement of the battlefield's graphics. Built.
 
 ## Notes
 
