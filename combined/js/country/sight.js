@@ -41,6 +41,13 @@
     return seen;
   };
 
+  // Does nation i see any of nation n's land (or is it i itself)? Its numbers are shown only then. Pass `seen` as above.
+  C.nationSeen = function (w, i, n, seen) {
+    if (n.id === i) return true;
+    var s = seen || C.visibleOf(w, i);
+    return w.provs.some(function (p) { return p.kind === 'province' && p.owner === n.id && s[p.id]; });
+  };
+
   // Can nation i see province p? Its own land and terrain always. Pass `seen` (from visibleOf) to check many at once.
   C.canSee = function (w, i, p, seen) {
     if (p.kind !== 'province' || p.owner === i) return true;

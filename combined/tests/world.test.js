@@ -975,6 +975,15 @@ t.test('the speed chosen in ⚙️ slows time on every scale, the battle pace wi
   close(W.realTurn('country'), C.TURN / (C.RATE.country * 0.1));
 });
 
+t.test('a nation shows its numbers only when some of its land is in sight', () => {
+  const { XW, w } = fresh(), C = XW.country, seen = C.visibleOf(w, w.you);
+  w.nations.forEach(n => {
+    const any = w.provs.some(p => p.kind === 'province' && p.owner === n.id && seen[p.id]);
+    assert.strictEqual(C.nationSeen(w, w.you, n, seen), n.id === w.you || any, n.name);
+  });
+  assert.ok(C.nationSeen(w, w.you, w.nations[w.you]), 'yourself always');
+});
+
 t.test('a battlefield is a piece of the map: its water, mountains, roads and the way the attackers came', () => {
   const { XW, V4 } = load(RULES);
   const C = V4.CONFIG, seen = {};

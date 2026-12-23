@@ -67,9 +67,10 @@
 
     // War, alliance and trade lines between the middles of two nations' land.
     var mid = w.nations.map(function (n) { return C.centre(w, n); });
+    var known = w.nations.map(function (n) { return C.nationSeen(w, w.you, n, seen); });
     for (var i = 0; i < w.nations.length; i++) {
       for (var j = i + 1; j < w.nations.length; j++) {
-        if (!w.nations[i].alive || !w.nations[j].alive) continue;
+        if (!w.nations[i].alive || !w.nations[j].alive || !known[i] || !known[j]) continue;
         var r = W.rel(w, i, j), kind = r.war ? 'war' : r.ally ? 'ally' : r.trade ? 'trade' : null;
         if (kind) D.svg('line', { x1: mid[i].x, y1: mid[i].y, x2: mid[j].x, y2: mid[j].y, 'class': 'rel ' + kind }, gLines);
       }
@@ -85,7 +86,7 @@
       var a = D.svg('tspan', { x: c.x }, t);
       a.textContent = n.name;
       var b = D.svg('tspan', { x: c.x, dy: '1.2em', 'class': 'info' }, t);
-      b.textContent = n.alive ? Math.floor(n.soldiers) + ' · ' + C.stage(C.ratio(w, n)) : 'fallen';
+      b.textContent = !n.alive ? 'fallen' : !known[n.id] ? 'unknown' : Math.floor(n.soldiers) + ' · ' + C.stage(C.ratio(w, n));
     });
   };
 })();

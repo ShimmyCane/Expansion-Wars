@@ -91,6 +91,12 @@
   C.view.nationCard = function (card, w, n, ui, done) {
     card.appendChild(el('h3', '', n.name + (n.id === w.you ? ' (you)' : '') + (n.alive ? '' : ' (fallen)')));
     if (!n.alive) return;
+    // The cloud of war: a nation whose land you cannot see shows no numbers (its relations and diplomacy still show).
+    if (!C.nationSeen(w, w.you, n)) {
+      card.appendChild(el('p', 'muted', 'You cannot see this nation\'s land, so its numbers are unknown.'));
+      if (n.id !== w.you) otherCard(card, w, n, done);
+      return;
+    }
     var t = C.tiers(w, n), R = C.ratio(w, n);
     card.appendChild(el('p', '', 'Villages ' + t.v + ' · Towns ' + t.t + ' · Cities ' + t.c + ' · Fortresses ' + t.f + ' · Empty dots ' + t.e));
     card.appendChild(el('p', '', 'Field army ' + Math.floor(n.soldiers) + ' · Garrisons ' + Math.floor(C.garrisons(w, n)) + ' · Power ' + Math.round(C.power(w, n)) + ' · ' + C.stage(R)));
