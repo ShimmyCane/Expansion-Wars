@@ -4,18 +4,22 @@
 // reads world.view.depth): the closer you look, the slower the world goes.
 //   wheel, or two fingers   zoom about that point (two fingers also move the map)
 //   drag on open ground     move the map (country and province; in a battle a drag selects or orders units)
-//   the rail on the map     + and −, and a stop for each scale
+//   the rail on the map     + and −, a stop for each scale, and 🔒 to lock out pinch and wheel (kept on this device)
 // Crossing a line changes the scale (LINES). Zooming into a fight of yours joins it; zooming out of a battle leaves it running.
 (function () {
   'use strict';
   var XW = window.XW, A = XW.app, W = XW.world, P = XW.province, D = XW.core, bus = XW.core.bus;
   var MW = 1000, MH = 640, ASPECT = MH / MW;
+  // The soft margin: the view's centre may go this share of the view's width past the map's edges (so the parts under the
+  // buttons can be moved out from under them). It rests there: nothing snaps back when a finger lets go.
+  var MARGIN = 0.3;
+  var LOCK_KEY = 'xw-zoom-lock';   // '1' locked, '0' or unset unlocked: pinch and wheel off, the rail still zooms
   var FIELD = XW.unit.FIELD; // how wide a battlefield is, in map units (unit/land.js cuts it from the map)
   var CLOSEST = 22;        // the narrowest view (a fifth of a battlefield)
   // The camera widths at which the scale changes. Out is wider than in, so a small wobble does not flip back and forth.
   var LINES = { province: { into: 500, out: 600 }, unit: { into: 150, out: 190 } };
   var NO_BATTLE = 100;     // as close as a province without a battle lets you
-  var cam = { x: MW / 2, y: MH / 2, w: MW }, flight = null, push = 0, pushAt = null, refocusT = 0, rail = null, shown = '';
+  var cam = { x: MW / 2, y: MH / 2, w: MW }, flight = null, push = 0, pushAt = null, refocusT = 0, rail = null, frame = null, shown = '';
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function free() { return A.mode.scales.length > 1; }       // the campaign: the camera may cross scales
@@ -82,15 +86,11 @@
     if (!w) return;
     var L = limits(w), h;
     cam.w = clamp(cam.w, L.min, L.max);
-    // Full screen the view takes the screen's shape, so the map fills it (a landscape or tall screen shows more of the map
-    // above and below or to the sides, and the paper colour past its edge). Otherwise the map keeps its own shape.
-    var shape = full() ? screenShape() : ASPECT;
-    h = cam.w * shape;
-    // A battlefield by the coast may stick out of the map a little.
-    var pad = 30 * (1 - cam.w / MW);
+    h = cam.w * shapeOf();
     if (free() || w.view.scale !== 'unit') {
-      cam.x = clamp(cam.x, cam.w / 2 - pad, MW - cam.w / 2 + pad);
-      cam.y = h <= MH ? clamp(cam.y, h / 2 - pad, MH - h / 2 + pad) : MH / 2;
+      var lim = limitsOf(h, MARGIN);
+      cam.x = clamp(cam.x, lim.x[0], lim.x[1]);
+      cam.y = clamp(cam.y, lim.y[0], lim.y[1]);
     }
     w.view.cam = { x: cam.x, y: cam.y, w: cam.w };
     if (free()) w.view.depth = depthOf(cam.w); else delete w.view.depth;
@@ -102,14 +102,42 @@
     svg.style.setProperty('--k', size());
     svg.setAttribute('viewBox', box.map(function (v) { return v.toFixed(3); }).join(' '));
     drawRail(w);
+    drawFrame(w, box);
   }
 
+  // The edge of the world, drawn over the map so the margin outside it reads as margin. Not on the battle: its field is
+  // mapped in its own way, and the frame would sit wrong.
+  function drawFrame(w, box) {
+    if (!frame) return;
+    var wrap = wrapOf(w);
+    if (frame.parentNode !== wrap) wrap.appendChild(frame);
+    frame.hidden = w.view.scale === 'unit';
+    if (frame.hidden) return;
+    frame.style.left = (-box[0] / box[2] * 100).toFixed(3) + '%';
+    frame.style.top = (-box[1] / box[3] * 100).toFixed(3) + '%';
+    frame.style.width = (MW / box[2] * 100).toFixed(3) + '%';
+    frame.style.height = (MH / box[3] * 100).toFixed(3) + '%';
+  }
+  function wrapOf(w) { return D.$(A.views[w.view.scale].section).querySelector('.map-wrap'); }
+
   // The height of the map's box over its width, as the screen has it (the map's own shape when it has no size yet).
+  // Full screen the view takes the screen's shape, so the map fills it (a landscape or tall screen shows more of the map
+  // above and below or to the sides, and the paper colour past its edge). Otherwise the map keeps its own shape.
   function screenShape() {
     var r = svgOf() && svgOf().getBoundingClientRect();
     return r && r.width > 0 && r.height > 0 ? r.height / r.width : ASPECT;
   }
+  function shapeOf() { return full() ? screenShape() : ASPECT; }
 
+  // Where the centre of the view may be, for a view h high: the map's edges, a battlefield by the coast sticking out a
+  // little, and m (a share of the width) more on every side.
+  function limitsOf(h, m) {
+    var pad = 30 * (1 - cam.w / MW) + m * cam.w;
+    return {
+      x: [cam.w / 2 - pad, MW - cam.w / 2 + pad],
+      y: h <= MH ? [h / 2 - pad, MH - h / 2 + pad] : [MH / 2, MH / 2]
+    };
+  }
   // Close up, the spots, roads and lines of the province are drawn finer in map units, so they do not swell up on the screen.
   function size() { return clamp(cam.w / 280, 0.4, 1); }
 
@@ -207,6 +235,7 @@
     var main = document.querySelector('main');
     main.addEventListener('wheel', function (e) {
       if (!e.target.closest('.map-wrap')) return;       // over the rail and the mini map too
+      if (locked()) return;                             // locked: the page scrolls as usual
       e.preventDefault();
       flight = null;
       var unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 300 : 1;
@@ -218,9 +247,11 @@
       down[e.pointerId] = { clientX: e.clientX, clientY: e.clientY };
       flight = null;
       var list = points();
-      if (list.length === 2) {
+      // Locked, a second finger does nothing: the first one keeps panning.
+      if (list.length === 2 && !locked()) {
         pan = null;
-        pinch = { d: gap(list[0], list[1]), at: middle(list[0], list[1]) };
+        // The pinch is made by these two fingers only: any other finger that is down is not counted.
+        pinch = { ids: Object.keys(down).slice(0, 2), d: gap(list[0], list[1]), at: middle(list[0], list[1]) };
         bus.emit('gesture:two');                 // the views drop any drag they had begun
       } else if (list.length === 1 && (e.button === 1 || e.button === 2 || !view().grabs || !view().grabs(e))) {
         pan = { x: e.clientX, y: e.clientY, last: down[e.pointerId], moved: false };
@@ -230,11 +261,12 @@
       if (!down[e.pointerId]) return;
       down[e.pointerId] = { clientX: e.clientX, clientY: e.clientY };
       var list = points();
-      if (pinch && list.length === 2) {
-        var mid = middle(list[0], list[1]), d = gap(list[0], list[1]);
+      if (pinch && !pinch.ids.every(function (id) { return down[id]; })) pinch = null;     // a finger of it has gone
+      if (pinch && pinch.ids.indexOf(String(e.pointerId)) >= 0) {
+        var mid = middle(down[pinch.ids[0]], down[pinch.ids[1]]), d = gap(down[pinch.ids[0]], down[pinch.ids[1]]);
         moveBy(mapPoint(pinch.at), mapPoint(mid));
         zoomAt(mapPoint(mid), pinch.d / d);
-        pinch = { d: d, at: mid };
+        pinch = { ids: pinch.ids, d: d, at: mid };
         quietUntil = Date.now() + 400;
       } else if (pan) {
         if (!pan.moved && Math.hypot(e.clientX - pan.x, e.clientY - pan.y) > 8) pan.moved = true;
@@ -262,9 +294,11 @@
   var STOPS = [['country', '🌍', 'The country', 0], ['province', '🗺️', 'The province', 1], ['unit', '⚔️', 'The battle', 2]];
   function step(factor) { flight = null; push = clamp(push + factor, -1.6, 1.6); pushAt = { x: cam.x, y: cam.y }; }
   function makeRail() {
+    frame = D.el('div', 'world-frame');
     rail = D.el('div', 'rail');
-    rail.appendChild(D.button('⛶', function () { setFull(!full()); }, { cls: 'rail-full' }));
-    rail.appendChild(D.button('+', function () { step(-0.55); }));
+    rail.appendChild(labelled(D.button('⛶', function () { setFull(!full()); }, { cls: 'rail-full' }), 'Full screen'));
+    rail.appendChild(labelled(D.button(locked() ? '🔒' : '🔓', toggleLock, { cls: 'rail-lock', pressed: locked() }), 'Lock zoom'));
+    rail.appendChild(labelled(D.button('+', function () { step(-0.55); }), 'Zoom in'));
     if (free()) {
       var track = D.el('div', 'rail-track');
       track.appendChild(D.el('i', 'rail-thumb'));
@@ -278,12 +312,27 @@
       });
       rail.appendChild(track);
     }
-    rail.appendChild(D.button('−', function () { step(0.55); }));
+    rail.appendChild(labelled(D.button('−', function () { step(0.55); }), 'Zoom out'));
     rail.appendChild(D.el('span', 'rail-time'));
-    var labels = rail.querySelectorAll('button');
-    labels[0].setAttribute('aria-label', 'Full screen');
-    labels[1].setAttribute('aria-label', 'Zoom in');
-    labels[labels.length - 1].setAttribute('aria-label', 'Zoom out');
+  }
+  function labelled(b, label) { b.setAttribute('aria-label', label); return b; }
+
+  // The lock: off, the pinch and the wheel zoom. On, only the rail (+ − and the stops) does, so a drag cannot zoom by accident.
+  var lockNow = false;                      // the lock for this visit, for when there is no storage
+  function locked() { try { return localStorage.getItem(LOCK_KEY) === '1'; } catch (e) { return lockNow; } }
+  function setLocked(on) { lockNow = on; try { localStorage.setItem(LOCK_KEY, on ? '1' : '0'); } catch (e) { /* no storage */ } }
+  function toggleLock() {
+    var on = !locked();
+    setLocked(on);
+    if (on) { push = 0; pinch = null; }     // a wheel or a pinch under way stops where it is
+    drawLock();
+  }
+  function drawLock() {
+    var b = rail && rail.querySelector('.rail-lock');
+    if (!b) return;
+    b.textContent = locked() ? '🔒' : '🔓';
+    b.setAttribute('aria-pressed', String(locked()));
+    b.title = locked() ? 'Zoom is locked: + and − still zoom' : 'Lock zoom: pinch and wheel off';
   }
   // The stop for the battle goes to the one being fought, or to the first fight of yours.
   function goStop(scale) {
@@ -358,6 +407,7 @@
       fly(home(w, scale, p === null ? undefined : p), p === null ? undefined : p);
     },
     free: free, apply: apply, size: size, field: field, width: function () { return cam.w; }, setFull: setFull, full: full,
+    locked: locked,
     // Each frame: a flight, or what is left of the last push on the wheel.
     tick: function (dt) {
       if (flight) flyStep(dt);

@@ -38,9 +38,11 @@
   // The province you tapped: what it is, and the way into it.
   C.view.provinceCard = function (card, w, p, ui, done) {
     var me = w.nations[w.you];
-    card.appendChild(el('h3', '', cap(W.label(p.tier)) + (p.owner >= 0 ? ' of ' + w.nations[p.owner].name : ' (neutral land)')));
-    card.appendChild(el('p', '', Math.floor(p.gar || 0) + ' soldiers stationed · defence ' + C.featureDef(w, p) + ' · ' + K().FEATURE_NAME[C.feature(w, p)] +
-      (p.mount ? ' · mountain slope' : '') + (p.river ? ' · river border' : '') + (p.occ > 0 ? ' · occupied ' + p.occ + ' more turns' : '')));
+    var seen = C.canSee(w, w.you, p);
+    card.appendChild(el('h3', '', !seen ? 'Unseen land' : cap(W.label(p.tier)) + (p.owner >= 0 ? ' of ' + w.nations[p.owner].name : ' (neutral land)')));
+    var stationed = seen ? Math.floor(p.gar || 0) + ' soldiers stationed' : 'Its garrison and tower are unknown';
+    card.appendChild(el('p', '', stationed + ' · defence ' + C.featureDef(w, p) + ' · ' + K().FEATURE_NAME[C.feature(w, p)] +
+      (p.mount ? ' · mountain slope' : '') + (p.river ? ' · river border' : '') + (p.occ > 0 ? ' · occupied ' + p.occ + ' more turns' : '') + (p.settling > 0 ? ' · being settled, ' + p.settling + ' more turn' + (p.settling === 1 ? '' : 's') : '')));
     if (XW.app.can('province')) card.appendChild(button('🔍 Zoom into this province (real time)', function () { XW.app.scales.go('province', p.id); }, { cls: 'big' }));
     if (p.owner === w.you) {
       var row = el('div', 'row');
@@ -89,6 +91,12 @@
   C.view.nationCard = function (card, w, n, ui, done) {
     card.appendChild(el('h3', '', n.name + (n.id === w.you ? ' (you)' : '') + (n.alive ? '' : ' (fallen)')));
     if (!n.alive) return;
+    // The cloud of war: a nation whose land you cannot see shows no numbers (its relations and diplomacy still show).
+    if (!C.nationSeen(w, w.you, n)) {
+      card.appendChild(el('p', 'muted', 'You cannot see this nation\'s land, so its numbers are unknown.'));
+      if (n.id !== w.you) otherCard(card, w, n, done);
+      return;
+    }
     var t = C.tiers(w, n), R = C.ratio(w, n);
     card.appendChild(el('p', '', 'Villages ' + t.v + ' · Towns ' + t.t + ' · Cities ' + t.c + ' · Fortresses ' + t.f + ' · Empty dots ' + t.e));
     card.appendChild(el('p', '', 'Field army ' + Math.floor(n.soldiers) + ' · Garrisons ' + Math.floor(C.garrisons(w, n)) + ' · Power ' + Math.round(C.power(w, n)) + ' · ' + C.stage(R)));

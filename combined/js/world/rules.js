@@ -16,6 +16,7 @@
   };
   // A captured province is occupied for this many turns: it produces less and may revolt back to its old owner.
   W.OCCUPIED_TURNS = 10;
+  W.SETTLE_TURNS = 3;
 
   W.label = function (tier) { return (W.TIERS[tier] || W.TIERS.e).label; };
   // The label with 'a' or 'an': 'a village', 'an empty dot'.
@@ -56,12 +57,14 @@
       p.home = to.id !== undefined ? to.id : to;
       p.origTier = p.tier;
       p.occ = 0;
+      if (p.tier === 'e') p.settling = W.SETTLE_TURNS;   // empty land: it must be settled before a village is built on it
     } else {
       if (!p.occ) { p.home = before; p.origTier = p.tier; }
       p.lostFrom = before;
       p.lostTurn = w.time.turn;
       p.tier = W.TIERS[p.tier].down;
       p.occ = W.OCCUPIED_TURNS;
+      if (p.tier === 'e') p.settling = W.SETTLE_TURNS;
     }
     p.owner = to.id !== undefined ? to.id : to;
     p.gar = Math.max(0, gar || 0);

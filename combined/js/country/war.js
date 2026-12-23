@@ -6,6 +6,10 @@
   var XW = window.XW, C = XW.country, W = XW.world;
   function K() { return C.CONFIG; }
 
+  // A nation that has just taken land consolidates it: no attack or claim until the turns are up.
+  C.consolidating = function (w, n) { return (n.consolidateUntil || 0) > w.time.turn; };
+  C.startConsolidating = function (w, n) { n.consolidateUntil = w.time.turn + K().CONSOLIDATE_TURNS; };
+
   // Take up to `count` provinces from `from`: the entry province first, then the weakest ones touching the winner's land.
   C.captureMany = function (w, from, to, entryId, count) {
     var taken = [], first = w.provs[entryId];
@@ -48,6 +52,7 @@
     if (!W.rel(w, i, j).war || !a.alive || !b.alive) return;
     var R = C.route(w, i, j);
     if (!R || R.dist > K().MAX_DIST) { W.log(w, a.name + ' could not reach ' + b.name + '.'); return; }
+    if (C.consolidating(w, a)) { W.log(w, a.name + ' is still consolidating what it took, and does not attack.'); return; }
     if (w.used[i]) { W.log(w, a.name + ' is already attacking this turn.'); return; }
     var pct = x.pct || K().SEND * 100;
     var parts = [i].concat(C.joiners(w, i, j).filter(function (id) { return !w.used[id]; })).map(function (id) {
@@ -63,7 +68,7 @@
     var strength = parts.reduce(function (s, p) { return s + p.strength; }, 0) * coord * genA * (i === w.you ? W.zoomedOut(w) : 1);
     var qa = strength / sent;
     var entry = w.provs[R.entry], front = C.featureDef(w, entry) / 2;
-    var field = b.soldiers, gar = entry.gar || 0, d0 = field + gar;
+    var field = b.soldiers, ret = C.retinue(entry), gar = (entry.gar || 0) + ret, d0 = field + gar;
     var dSpent = Math.min(b.magic, d0 * K().MAGIC_PER_SOLDIER);
     b.magic -= dSpent;
     var defBonus = 1 + (d0 > 0 ? dSpent / d0 : 0);
@@ -77,11 +82,11 @@
       pool -= wave * D / (A + D);
       d -= d * A / (A + D);
     }
-    // Defenders left are shared between the field army and the garrison, as they started.
+    // Defenders left are shared between the field army and the garrison (the retinue is replenished, so only the rest is kept).
     function defendersLeft(left) {
       var f = d0 > 0 ? Math.max(0, left) / d0 : 0;
       b.soldiers = field * f;
-      entry.gar = gar * f;
+      entry.gar = Math.max(0, gar * f - ret);
     }
     function home(total) { parts.forEach(function (p) { w.nations[p.id].soldiers += total * p.sent / sent; }); }
     if (parts.length > 1) {
@@ -91,7 +96,7 @@
     var ratio = strength / Math.max(1e-9, defence), taken = [];
     if (ratio >= K().SURRENDER) {
       defendersLeft(0);
-      taken = C.captureMany(w, b, a, R.entry, Math.min(C.provCount(w, b), Math.floor(ratio)));
+      taken = C.captureMany(w, b, a, R.entry, Math.min(C.provCount(w, b), Math.floor(ratio), K().TAKE_PER_ATTACK));
       home(pool + Math.max(0, d));                      // the defenders who are left surrender to the winner
       W.log(w, b.name + ' surrenders to ' + a.name + (taken.length ? ', giving up ' + taken.length + ' province' + (taken.length === 1 ? '' : 's') + ' (' + taken.join(', ') + ').' : '.'));
     } else if (pool > 0 && pool * qa > d * perDef) {
@@ -105,6 +110,7 @@
       home(Math.max(0, pool));
       W.log(w, b.name + ' holds against ' + a.name + '.');
     }
+    if (taken.length) C.startConsolidating(w, a);
     if (taken.length || ratio >= K().SURRENDER) W.recordFight(w, a.gens, defGens); else W.recordFight(w, defGens, a.gens);
     var winner = taken.length ? a : b, gain = K().CULTURE[grade] * C.foodMult(winner);
     winner.culture += gain;
@@ -115,6 +121,7 @@
   C.claimLand = function (w, x) {
     var i = x.from, a = w.nations[i], p = w.provs[x.prov];
     if (!a.alive || !p || p.owner >= 0) { W.log(w, a.name + ' could not claim that land: it is taken.'); return; }
+    if (C.consolidating(w, a)) { W.log(w, a.name + ' is still consolidating what it took, and does not claim.'); return; }
     var R = C.routeProv(w, i, p.id);
     if (!R || R.dist > K().MAX_DIST) { W.log(w, a.name + ' could not reach that land.'); return; }
     var cost = C.claimCost(R);
@@ -125,14 +132,16 @@
     var F = C.attackFactors(w, i, R), sent = Math.floor(sent0 * (1 - F.chip));
     a.soldiers -= sent0;
     var front = C.featureDef(w, p) / 2;
-    var A = sent * C.quality(a) * (1 - F.far) * F.tail * (i === w.you ? W.zoomedOut(w) : 1), D = p.gar * front * K().DEFENDER;
+    var ret = C.retinue(p);
+    var A = sent * C.quality(a) * (1 - F.far) * F.tail * (i === w.you ? W.zoomedOut(w) : 1), D = (p.gar + ret) * front * K().DEFENDER;
     var what = p.tier === 'e' ? 'an empty dot' : 'a ' + W.label(p.tier);
     if (A > D) {
       a.soldiers += sent * (A - D) / A;
       W.capture(w, p, i, 0);
+      C.startConsolidating(w, a);
       W.log(w, a.name + ' claims ' + what + ' from the neutral land.');
     } else {
-      p.gar = Math.max(0, (D - A) / (front * K().DEFENDER));
+      p.gar = Math.max(0, (D - A) / (front * K().DEFENDER) - ret);
       W.log(w, a.name + "'s claim on the neutral land fails.");
     }
   };
@@ -140,6 +149,7 @@
   // The neutral province nearest a nation's land that its army clearly beats (neutral nations need twice the strength).
   C.claimTarget = function (w, a) {
     var best = null, need = a.neutral ? 2 : 1.3;
+    if (C.consolidating(w, a)) return null;
     w.provs.forEach(function (p) {
       if (p.kind !== 'province' || p.owner >= 0) return;
       if (a.soldiers * 0.5 < need * p.gar) return;

@@ -15,6 +15,7 @@
 //   rel{ 'i-j' }                      war, trade, ally, truce, rep between two nations
 //   queue[]                           country orders waiting for the end of the turn
 //   marches[]                         soldiers on the road at province scale (owner, from, to, count, p, route, gens)
+//   marching[]                        country attacks on the road: from, to, pct, arrive (the turn they fight; country/turn.js)
 //   generals{ id }                    every general (owner, name, wins, losses); armies hold their ids in .gens (world/generals.js)
 //   battle                            the battle being fought at unit scale, or null (see unit/bridge.js)
 //   battles[]                         finished battles (who, where, the result)
@@ -35,7 +36,7 @@
       v: VERSION, id: XW.core.uuid(), seed: seed, created: now, updated: now,
       time: { t: 0, turn: 1 }, you: 0,
       nations: [], provs: [], rivers: [], rel: {}, queue: [], used: {},
-      marches: [], battle: null, battles: [], offers: [],
+      marches: [], marching: [], battle: null, battles: [], offers: [],
       view: { scale: 'country', prov: null, sendPct: 50, marchPct: 25 },
       log: [], over: null, nextMarch: 0
     };
@@ -46,12 +47,15 @@
     if (!w || typeof w !== 'object' || !Array.isArray(w.provs) || !Array.isArray(w.nations)) return null;
     if (!w.v) w.v = 1;
     w.marches = w.marches || [];
+    w.marching = w.marching || [];
     w.battles = w.battles || [];
     w.view = w.view || { scale: 'country', prov: null };
     if (!w.view.sendPct) w.view.sendPct = 50;
     if (!w.view.marchPct) w.view.marchPct = 25;
     w.used = w.used || {};
     w.offers = w.offers || [];
+    if (w.view.fast && !w.view.speedUp) w.view.speedUp = 2;   // worlds saved with the old ×2 switch
+    delete w.view.fast;
     if (w.v > VERSION) return null;
     return w;
   };

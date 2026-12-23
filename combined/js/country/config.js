@@ -45,6 +45,11 @@
     WAR_UPKEEP: 1.5,         // the War direction eats this much more
     GAR_KEEP: 2,             // a garrison this small stays put when it moves towards the border
     AUTO_MOVE: 0.25,         // share of the spare garrison a border-bound province sends each step
+    // Taking land takes time. An attack (or a claim) takes at most TAKE_PER_ATTACK provinces; the nation that took land
+    // consolidates for CONSOLIDATE_TURNS turns before it attacks or claims again. Captured empty land is settled for
+    // W.SETTLE_TURNS turns (world/rules.js) before a village can be built on it.
+    TAKE_PER_ATTACK: 2,
+    CONSOLIDATE_TURNS: 2,
     MIGRATE_EVERY: 3,        // world seconds between garrison migrations: garrisons drift to the border all the time, peace or war
     TOWER_COST: { gold: 30, stone: 20 },   // upgrading a fortress tower (its range doubles)
     SCIENCE: { v: 0.5, t: 1, c: 2, f: 1.5 },
@@ -86,6 +91,11 @@
     OCC_PENALTY: 0.4,                // occupied provinces cut production by this share of the nation
     WAVES: 3, SURRENDER: 2,          // battles: three waves; twice the defence means surrender
     MAX_DIST: 4,                     // an attack reaches this many steps
+    MARCH_HOPS: 3,                   // an army covers this many steps in one turn; a longer march takes extra turns (C.marchTurns)
+    RETINUE: { v: 2, t: 5, c: 14, f: 40 },   // soldiers in a settlement's tower: they join its defence and are replenished each turn
+    SIGHT: { v: 1, t: 2, c: 2, f: 3 },       // cloud of war: hops a province lets its nation see, by tier (an empty dot sees none)
+    GENERAL_SIGHT: 1,                // one more hop for a nation with generals
+    TRADE_SIGHT: 1,                  // hops around a trade partner's land that you can see
     FAR_PER_STEP: 0.1, FAR_PER_RIVER: 0.08, FAR_MAX: 0.5,
     CHIP_PER_HOSTILE: 0.05, CHIP_MAX: 0.4,
     TAILWIND: 1.25, TAILWIND_TURNS: 10,

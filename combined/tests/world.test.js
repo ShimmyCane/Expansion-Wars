@@ -301,16 +301,18 @@ t.test('a capture at any scale goes through one rule: a nation\'s land drops a g
   assert.strictEqual(p.gar, 5);
 });
 
-t.test('the time scales: country 0.5, province 0.1, a fortress window at half again, and ×2 fast-forward', () => {
+t.test('the time scales: country 0.5, province 0.1, a fortress window at half again, and the speed-up ×2, ×4, ×8', () => {
   const { XW, w } = fresh(5);
   const W = XW.world;
   assert.strictEqual(W.rateFor(w, 'country'), 0.5);
   assert.strictEqual(W.rateFor(w, 'province'), 0.1);
   assert.strictEqual(W.rateFor(w, 'unit'), 0.05);
-  w.view.fast = true;
-  assert.strictEqual(W.rateFor(w, 'country'), 1, 'fast-forward doubles the country clock');
-  assert.strictEqual(W.rateFor(w, 'unit'), 0.05, 'the battle is not fast-forwarded');
-  w.view.fast = false;
+  w.view.speedUp = 2;
+  assert.strictEqual(W.rateFor(w, 'country'), 1, 'the ×2 speed doubles the country clock');
+  w.view.speedUp = 8;
+  assert.strictEqual(W.rateFor(w, 'country'), 4, 'the ×8 speed');
+  assert.strictEqual(W.rateFor(w, 'unit'), 0.05, 'the battle is not sped up');
+  w.view.speedUp = 1;
   const fort = w.provs.find(p => p.owner === w.you);
   fort.tier = 'f';
   w.view.prov = fort.id;
@@ -975,6 +977,49 @@ t.test('the speed chosen in ⚙️ slows time on every scale, the battle pace wi
   close(W.realTurn('country'), C.TURN / (C.RATE.country * 0.1));
 });
 
+t.test('a nation shows its numbers only when some of its land is in sight', () => {
+  const { XW, w } = fresh(), C = XW.country, seen = C.visibleOf(w, w.you);
+  w.nations.forEach(n => {
+    const any = w.provs.some(p => p.kind === 'province' && p.owner === n.id && seen[p.id]);
+    assert.strictEqual(C.nationSeen(w, w.you, n, seen), n.id === w.you || any, n.name);
+  });
+  assert.ok(C.nationSeen(w, w.you, w.nations[w.you]), 'yourself always');
+});
+
+t.test('a world saved with the old ×2 switch keeps its speed', () => {
+  const { XW } = load(RULES);
+  const w = XW.country.newWorld(31);
+  delete w.view.speedUp; w.view.fast = true;
+  const m = XW.world.migrate(w);
+  assert.strictEqual(m.view.speedUp, 2);
+  assert.strictEqual(m.view.fast, undefined);
+});
+
+t.test('taking land takes time: a nation that took land consolidates before it attacks or claims again', () => {
+  const { XW, w } = fresh(31), C = XW.country;
+  const a = w.nations[w.you];
+  const r = XW.world.rel(w, w.you, w.nations[1].id);
+  r.war = true; r.warSince = 0;
+  C.startConsolidating(w, a);
+  assert.ok(/consolidating/.test(C.canDo(w, 'attack', w.you, 1)), 'no attack while consolidating');
+  w.time.turn += C.CONFIG.CONSOLIDATE_TURNS;
+  assert.ok(!C.consolidating(w, a), 'free again when the turns are up');
+});
+
+t.test('captured empty land is settled before a village can be built on it', () => {
+  const { XW, w } = fresh(31), C = XW.country, W = XW.world;
+  const me = w.nations[w.you];
+  const dot = w.provs.find(p => p.kind === 'province' && p.owner < 0 && p.tier === 'e');
+  W.capture(w, dot, me.id, 0);
+  assert.strictEqual(dot.settling, W.SETTLE_TURNS);
+  dot.owner = me.id;
+  me.food = 1000; me.gold = 1000; me.stone = 1000;
+  assert.ok(/settled/.test(C.buildAt(w, me, dot)), 'not yet');
+  for (let k = 0; k < W.SETTLE_TURNS; k++) C.economy(w, me);
+  assert.strictEqual(dot.settling, 0);
+  assert.strictEqual(C.buildAt(w, me, dot), null, 'built once settled');
+});
+
 t.test('a battlefield is a piece of the map: its water, mountains, roads and the way the attackers came', () => {
   const { XW, V4 } = load(RULES);
   const C = V4.CONFIG, seen = {};
@@ -1054,6 +1099,95 @@ t.test('captains beat the old brain, from both sides of the same battle', () => 
   const { duel } = require('./unit-bots');
   const r = duel({ battles: 10, from: 301 });     // two on each kind of ground; node tests/unit-bots.js plays many more
   assert.ok(r.wins >= 13 && r.both[0] > r.both[1], 'captains won ' + r.wins + ' of ' + r.games);
+});
+
+t.test('retinue by tier: a village 2, a town 5, a city 14, a fortress 40; empty land and terrain none', () => {
+  const { XW, w } = fresh(31);
+  const C = XW.country, p = w.provs.find(q => q.kind === 'province');
+  const tierRet = tier => { p.tier = tier; return C.retinue(p); };
+  assert.strictEqual(tierRet('e'), 0);
+  assert.strictEqual(tierRet('v'), 2);
+  assert.strictEqual(tierRet('t'), 5);
+  assert.strictEqual(tierRet('c'), 14);
+  assert.strictEqual(tierRet('f'), 40);
+  const T = w.provs.find(q => q.kind === 'terrain');
+  assert.strictEqual(C.retinue(T), 0);
+});
+
+t.test('a fortress retinue holds a claim on neutral land that an empty dot gives up', () => {
+  const { XW, w } = fresh(31);
+  const C = XW.country, a = w.nations[w.you];
+  const pair = neutralNextToYou(w);
+  a.soldiers = 40; a.gold = 500; a.food = 500;
+  pair.target.tier = 'f'; pair.target.gar = 0;
+  C.claimLand(w, { from: w.you, prov: pair.target.id, pct: 50 });
+  assert.strictEqual(pair.target.owner, -1, 'the retinue holds it');
+  assert.strictEqual(pair.target.gar, 0, 'no stored garrison is left over from the retinue');
+  pair.target.tier = 'e'; pair.target.gar = 0; a.soldiers = 40;
+  C.claimLand(w, { from: w.you, prov: pair.target.id, pct: 50 });
+  assert.strictEqual(pair.target.owner, w.you, 'an empty dot with no garrison is taken');
+});
+
+t.test('the cloud of war: you see your land, the neighbours of your settlements, and a trade partner\'s land; not all of it', () => {
+  const { XW, w } = fresh(31);
+  const C = XW.country, me = w.you;
+  const provs = w.provs.filter(p => p.kind === 'province');
+  let seen = C.visibleOf(w, me);
+  provs.filter(p => p.owner === me).forEach(p => assert.ok(seen[p.id], 'own province ' + p.id));
+  assert.ok(Object.keys(seen).length < provs.length, 'there is unseen land');
+  // Every settlement of yours (village or higher) lets you see the provinces next to it.
+  w.provs.filter(p => p.owner === me && p.tier !== 'e').forEach(p => {
+    p.adj.map(q => w.provs[q]).filter(q => q.kind === 'province').forEach(q => assert.ok(seen[q.id], 'neighbour ' + q.id + ' of ' + p.id));
+  });
+  // A trade partner's provinces come into view once the route is open.
+  const partner = w.nations.find(n => n.id !== me && !XW.world.rel(w, me, n.id).war);
+  const theirs = provs.filter(p => p.owner === partner.id);
+  assert.ok(theirs.some(p => !seen[p.id]), 'before trade, some of their land is unseen');
+  XW.world.rel(w, me, partner.id).trade = true;
+  seen = C.visibleOf(w, me);
+  theirs.forEach(p => assert.ok(seen[p.id], 'trade partner province ' + p.id));
+  assert.strictEqual(C.canSee(w, me, w.provs.find(p => p.kind === 'terrain')), true, 'terrain is always passed');
+});
+
+t.test('an army on the march: no second attack from that nation until it arrives', () => {
+  const { XW, w } = fresh(31);
+  const C = XW.country, W = XW.world, other = w.nations.find(n => n.id !== w.you);
+  W.rel(w, w.you, other.id).war = true;
+  W.rel(w, w.you, other.id).warSince = 0;
+  assert.notStrictEqual(C.canDo(w, 'attack', w.you, other.id), 'The army is already on the march.');
+  w.marching.push({ from: w.you, to: other.id, pct: 50, arrive: w.time.turn + 1 });
+  assert.strictEqual(C.canDo(w, 'attack', w.you, other.id), 'The army is already on the march.');
+});
+
+t.test('a march covers three steps a turn: 1 to 3 steps fight at once, 4 to 6 take a turn, 7 to 9 two', () => {
+  const { XW } = fresh(31);
+  const C = XW.country;
+  [1, 2, 3].forEach(d => assert.strictEqual(C.marchTurns(d), 0, d + ' steps'));
+  [4, 5, 6].forEach(d => assert.strictEqual(C.marchTurns(d), 1, d + ' steps'));
+  [7, 8, 9].forEach(d => assert.strictEqual(C.marchTurns(d), 2, d + ' steps'));
+});
+
+t.test('a long attack sets out, is logged, and fights when it arrives', () => {
+  const { XW, w } = fresh(31);
+  const C = XW.country, W = XW.world;
+  C.CONFIG.MARCH_HOPS = 1;                        // so a two-to-four-step attack takes turns (the real limit is three steps a turn)
+  const j = w.nations.find(n => n.id !== w.you && C.route(w, w.you, n.id) && C.route(w, w.you, n.id).dist >= 2 && C.route(w, w.you, n.id).dist <= 4);
+  assert.ok(j, 'a neighbour two to four steps away');
+  const turns = C.marchTurns(C.route(w, w.you, j.id).dist);
+  assert.ok(turns >= 1);
+  W.rel(w, w.you, j.id).war = true;
+  W.rel(w, w.you, j.id).warSince = 0;
+  w.nations[w.you].soldiers = 200;
+  const t0 = w.time.turn;
+  w.queue.push({ type: 'attack', from: w.you, to: j.id, pct: 50 });
+  C.endTurn(w);
+  const m = w.marching.find(x => x.from === w.you && x.to === j.id);
+  assert.ok(m, 'the army is on the road');
+  assert.strictEqual(m.arrive, t0 + turns);
+  assert.ok(w.log.some(l => l.indexOf('sets out for ' + j.name + '; fights at the end of turn ' + (t0 + turns)) >= 0), 'logged');
+  for (let i = 0; i < turns; i++) C.endTurn(w);
+  assert.ok(!w.marching.some(x => x.from === w.you && x.to === j.id), 'the march has left the road');
+  assert.ok(w.log.some(l => l.indexOf('Turn ' + (t0 + turns) + ':') === 0 && l.indexOf(j.name) >= 0 && /holds against|wins against|surrenders|could not|worn away/.test(l)), 'the army fought on arrival');
 });
 
 t.done();

@@ -243,10 +243,10 @@ t.test('province battles play like the first draft: no field army, no move limit
   assert.strictEqual(camp.world.CONFIG.MOVE_HOPS, 3);
 });
 
-t.test('the version is 3.1 and shown with the mode', () => {
+t.test('the version is 3.4 and shown with the mode', () => {
   const { XW } = inMode('unit');
-  assert.strictEqual(XW.app.VERSION, '3.1');
-  assert.strictEqual(XW.app.describeMode(), 'Expansion Wars 3.1 · Unit battles');
+  assert.strictEqual(XW.app.VERSION, '3.4');
+  assert.strictEqual(XW.app.describeMode(), 'Expansion Wars 3.4 · Unit battles');
 });
 
 t.test('the version log starts with this version, so a merge cannot forget to note it', () => {

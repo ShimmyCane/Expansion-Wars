@@ -17,9 +17,23 @@
     q.filter(function (x) { return x.type !== 'attack' && x.type !== 'claim' && x.type !== 'move'; }).forEach(function (x) { C.applyDiplomacy(w, x); });
     // Garrison moves: the orders you queued, then the garrisons that move to the border on their own.
     C.resolveMoves(w, q);
+    // Armies on the road: the marches due this turn fight now; a queued attack that is too far for one turn sets out
+    // and fights when it arrives (C.marchTurns). The rest fight at once, as before.
     w.used = {};
-    q.filter(function (x) { return x.type === 'attack'; }).sort(function () { return Math.random() - 0.5; })
-      .forEach(function (x) { C.battle(w, x); });
+    var fights = [];
+    (w.marching || []).filter(function (m) { return m.arrive <= w.time.turn; }).forEach(function (m) {
+      if (W.rel(w, m.from, m.to).war) fights.push({ from: m.from, to: m.to, pct: m.pct });
+      else W.log(w, w.nations[m.from].name + "'s march on " + w.nations[m.to].name + ' is called off: the war is over.');
+    });
+    w.marching = (w.marching || []).filter(function (m) { return m.arrive > w.time.turn; });
+    q.filter(function (x) { return x.type === 'attack'; }).forEach(function (x) {
+      var R = C.route(w, x.from, x.to), turns = R ? C.marchTurns(R.dist) : 0;
+      if (turns === 0) { fights.push(x); return; }
+      if (w.marching.some(function (m) { return m.from === x.from; })) { W.log(w, w.nations[x.from].name + ' is still on the march.'); return; }
+      w.marching.push({ from: x.from, to: x.to, pct: x.pct, arrive: w.time.turn + turns });
+      W.log(w, w.nations[x.from].name + ' sets out for ' + w.nations[x.to].name + '; fights at the end of turn ' + (w.time.turn + turns) + '.');
+    });
+    fights.sort(function () { return Math.random() - 0.5; }).forEach(function (x) { C.battle(w, x); });
     q.filter(function (x) { return x.type === 'claim'; }).sort(function () { return Math.random() - 0.5; })
       .forEach(function (x) { C.claimLand(w, x); });
     // Neutral garrisons grow back slowly.
