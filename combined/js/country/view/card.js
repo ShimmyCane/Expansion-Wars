@@ -42,7 +42,7 @@
     card.appendChild(el('h3', '', !seen ? 'Unseen land' : cap(W.label(p.tier)) + (p.owner >= 0 ? ' of ' + w.nations[p.owner].name : ' (neutral land)')));
     var stationed = seen ? Math.floor(p.gar || 0) + ' soldiers stationed' : 'Its garrison and tower are unknown';
     card.appendChild(el('p', '', stationed + ' · defence ' + C.featureDef(w, p) + ' · ' + K().FEATURE_NAME[C.feature(w, p)] +
-      (p.mount ? ' · mountain slope' : '') + (p.river ? ' · river border' : '') + (p.occ > 0 ? ' · occupied ' + p.occ + ' more turns' : '')));
+      (p.mount ? ' · mountain slope' : '') + (p.river ? ' · river border' : '') + (p.occ > 0 ? ' · occupied ' + p.occ + ' more turns' : '') + (p.settling > 0 ? ' · being settled, ' + p.settling + ' more turn' + (p.settling === 1 ? '' : 's') : '')));
     if (XW.app.can('province')) card.appendChild(button('🔍 Zoom into this province (real time)', function () { XW.app.scales.go('province', p.id); }, { cls: 'big' }));
     if (p.owner === w.you) {
       var row = el('div', 'row');

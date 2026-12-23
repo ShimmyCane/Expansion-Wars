@@ -29,14 +29,15 @@
     var fast = D.$('fast');
     if (fast) {
       fast.hidden = scale === 'unit';
-      fast.setAttribute('aria-pressed', String(!!w.view.fast));
-      fast.textContent = w.view.fast ? '×2 on' : '×2';
+      var up = w.view.speedUp || 1;
+      fast.setAttribute('aria-pressed', String(up > 1));
+      fast.textContent = '×' + up;
     }
     var left = W.turnLeft(w) / rate;   // real seconds left at this scale
     var text = w.over === 'won' ? 'You win!' : w.over === 'lost' ? 'Your nation has fallen.'
-      : A.mode.turns ? 'Turn ' + w.time.turn + ' · ' + fmt(left) + ' left' + (base < 1 || w.view.fast ? ' · time ×' + +rate.toFixed(3) : '')
+      : A.mode.turns ? 'Turn ' + w.time.turn + ' · ' + fmt(left) + ' left' + (base < 1 || (w.view.speedUp || 1) > 1 ? ' · time ×' + +rate.toFixed(3) : '')
       : scale === 'unit' ? '⚔️ One battle · time ×' + +rate.toFixed(3)
-      : A.modes.levelLine(w) + (w.view.fast ? ' · ×2' : '');
+      : A.modes.levelLine(w) + ((w.view.speedUp || 1) > 1 ? ' · ×' + w.view.speedUp : '');
     D.$('clock').textContent = text;
     var ready = D.$('ready');
     ready.hidden = scale !== 'country' || !A.mode.turns;

@@ -11,7 +11,7 @@
   'use strict';
   var XW = window.XW, A = XW.app, W = XW.world, C = XW.country, P = XW.province, U = XW.unit, D = XW.core;
 
-  A.VERSION = '3.3';
+  A.VERSION = '3.4';
 
   var MODES = {
     campaign: { id: 'campaign', title: 'Campaign', scales: ['country', 'province', 'unit'], start: 'country', turns: true,

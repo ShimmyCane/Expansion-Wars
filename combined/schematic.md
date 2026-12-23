@@ -104,6 +104,8 @@ One world clock, in world seconds (`js/world/clock.js`). Each real second adds t
 
 In the campaign the rate slides between these as the camera moves (`world.view.depth`), and everything in the world follows it: the turn clock, marches, garrisons and the battle. Pause or 4× in a battle holds for the whole world. Province fights still run a round every 3 real seconds at any scale. Garrisons grow only in the window you look at. Ready (country map) ends the turn at once.
 
+Taking land takes time. An attack or claim takes at most two provinces (`TAKE_PER_ATTACK`). The nation that took land consolidates for two turns (`CONSOLIDATE_TURNS`) before it attacks or claims again. Captured empty land is settled for three turns (`W.SETTLE_TURNS`) before a village can be built on it. The speed button on the country and province maps cycles ×1, ×2, ×4, ×8 (`view.speedUp`), so a long war can be watched quickly.
+
 ## Saving
 
 - **This device:** after every turn, scale change and battle, every 10 s, and when the page is hidden.

@@ -301,16 +301,18 @@ t.test('a capture at any scale goes through one rule: a nation\'s land drops a g
   assert.strictEqual(p.gar, 5);
 });
 
-t.test('the time scales: country 0.5, province 0.1, a fortress window at half again, and ×2 fast-forward', () => {
+t.test('the time scales: country 0.5, province 0.1, a fortress window at half again, and the speed-up ×2, ×4, ×8', () => {
   const { XW, w } = fresh(5);
   const W = XW.world;
   assert.strictEqual(W.rateFor(w, 'country'), 0.5);
   assert.strictEqual(W.rateFor(w, 'province'), 0.1);
   assert.strictEqual(W.rateFor(w, 'unit'), 0.05);
-  w.view.fast = true;
-  assert.strictEqual(W.rateFor(w, 'country'), 1, 'fast-forward doubles the country clock');
-  assert.strictEqual(W.rateFor(w, 'unit'), 0.05, 'the battle is not fast-forwarded');
-  w.view.fast = false;
+  w.view.speedUp = 2;
+  assert.strictEqual(W.rateFor(w, 'country'), 1, 'the ×2 speed doubles the country clock');
+  w.view.speedUp = 8;
+  assert.strictEqual(W.rateFor(w, 'country'), 4, 'the ×8 speed');
+  assert.strictEqual(W.rateFor(w, 'unit'), 0.05, 'the battle is not sped up');
+  w.view.speedUp = 1;
   const fort = w.provs.find(p => p.owner === w.you);
   fort.tier = 'f';
   w.view.prov = fort.id;
@@ -982,6 +984,40 @@ t.test('a nation shows its numbers only when some of its land is in sight', () =
     assert.strictEqual(C.nationSeen(w, w.you, n, seen), n.id === w.you || any, n.name);
   });
   assert.ok(C.nationSeen(w, w.you, w.nations[w.you]), 'yourself always');
+});
+
+t.test('a world saved with the old ×2 switch keeps its speed', () => {
+  const { XW } = load(RULES);
+  const w = XW.country.newWorld(31);
+  delete w.view.speedUp; w.view.fast = true;
+  const m = XW.world.migrate(w);
+  assert.strictEqual(m.view.speedUp, 2);
+  assert.strictEqual(m.view.fast, undefined);
+});
+
+t.test('taking land takes time: a nation that took land consolidates before it attacks or claims again', () => {
+  const { XW, w } = fresh(31), C = XW.country;
+  const a = w.nations[w.you];
+  const r = XW.world.rel(w, w.you, w.nations[1].id);
+  r.war = true; r.warSince = 0;
+  C.startConsolidating(w, a);
+  assert.ok(/consolidating/.test(C.canDo(w, 'attack', w.you, 1)), 'no attack while consolidating');
+  w.time.turn += C.CONFIG.CONSOLIDATE_TURNS;
+  assert.ok(!C.consolidating(w, a), 'free again when the turns are up');
+});
+
+t.test('captured empty land is settled before a village can be built on it', () => {
+  const { XW, w } = fresh(31), C = XW.country, W = XW.world;
+  const me = w.nations[w.you];
+  const dot = w.provs.find(p => p.kind === 'province' && p.owner < 0 && p.tier === 'e');
+  W.capture(w, dot, me.id, 0);
+  assert.strictEqual(dot.settling, W.SETTLE_TURNS);
+  dot.owner = me.id;
+  me.food = 1000; me.gold = 1000; me.stone = 1000;
+  assert.ok(/settled/.test(C.buildAt(w, me, dot)), 'not yet');
+  for (let k = 0; k < W.SETTLE_TURNS; k++) C.economy(w, me);
+  assert.strictEqual(dot.settling, 0);
+  assert.strictEqual(C.buildAt(w, me, dot), null, 'built once settled');
 });
 
 t.test('a battlefield is a piece of the map: its water, mountains, roads and the way the attackers came', () => {

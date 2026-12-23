@@ -14,7 +14,8 @@
     // A battle seen from the country map runs at this share of its pace there (it was ten times real time; now four).
     BATTLE_COUNTRY: 0.4,
     // ×2 fast-forward on the country and province scales (the button in the top bar).
-    FAST: 2,
+    // The speed of the country and province maps: the button cycles through these (view.speedUp).
+    SPEEDS: [1, 2, 4, 8],
     // While a fortress is in the province window, province time runs at this share again (more time to react).
     FORT_DILATION: 0.5,
     // A risk-style fight on a province is fought in rounds of this many world seconds (see province/rules.js). Every soldier

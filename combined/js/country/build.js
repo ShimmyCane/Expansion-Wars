@@ -19,6 +19,7 @@
     var c = C.villageCost(w, n);
     if (!p || p.owner !== n.id) return 'Pick an empty dot on your land.';
     if (p.tier !== 'e') return 'Pick an empty dot, not a ' + XW.world.label(p.tier) + '.';
+    if (p.settling > 0) return 'Still being settled: ' + p.settling + ' more turn' + (p.settling === 1 ? '' : 's') + '.';
     var lack = C.shortfall(n, c);
     if (lack) return 'Not enough ' + lack + '.';
     C.spend(n, c);
@@ -27,7 +28,7 @@
   };
   // The best empty dot for the nation's needs (farmland when food is short, otherwise trade), keeping back a reserve.
   C.buildVillage = function (w, n, keep) {
-    var list = C.ownedBy(w, n).filter(function (q) { return q.tier === 'e'; });
+    var list = C.ownedBy(w, n).filter(function (q) { return q.tier === 'e' && !(q.settling > 0); });
     if (!list.length) return 'No empty dot left to build on.';
     var want = n.food < 50 ? 'farm' : 'trade';
     list.sort(function (p, q) { return C.score(w, q, want) - C.score(w, p, want); });

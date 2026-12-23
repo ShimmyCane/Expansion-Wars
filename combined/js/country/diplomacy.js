@@ -32,6 +32,7 @@
     }
     if (type === 'attack') {
       if (!r.war) return 'Declare war first.';
+      if (C.consolidating(w, a)) return 'Still consolidating the land it took (' + (a.consolidateUntil - w.time.turn) + ' more turn' + (a.consolidateUntil - w.time.turn === 1 ? '' : 's') + ').';
       if ((w.marching || []).some(function (m) { return m.from === i; })) return 'The army is already on the march.';
       if (a.soldiers < 2) return 'No soldiers to send.';
       var R = C.route(w, i, j);
@@ -48,6 +49,7 @@
   C.canClaim = function (w, i, pid) {
     var p = w.provs[pid], a = w.nations[i];
     if (!p || p.kind !== 'province' || p.owner >= 0) return 'Already taken.';
+    if (C.consolidating(w, a)) return 'Still consolidating the land it took.';
     if (a.soldiers < 2) return 'No soldiers to send.';
     var R = C.routeProv(w, i, pid);
     if (!R) return 'No land route.';

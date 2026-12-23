@@ -54,6 +54,8 @@
     if (!w.view.marchPct) w.view.marchPct = 25;
     w.used = w.used || {};
     w.offers = w.offers || [];
+    if (w.view.fast && !w.view.speedUp) w.view.speedUp = 2;   // worlds saved with the old ×2 switch
+    delete w.view.fast;
     if (w.v > VERSION) return null;
     return w;
   };

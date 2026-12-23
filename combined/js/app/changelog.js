@@ -5,6 +5,14 @@
   var A = window.XW.app;
   A.changelog = [
     {
+      version: '3.4', date: '23 Dec 2026',
+      notes: [
+        'The speed button cycles ×1, ×2, ×4 and ×8, on the country and province maps.',
+        'Taking land takes time. An attack or claim takes at most 2 provinces, and the nation that took land consolidates for 2 turns before it attacks or claims again.',
+        'Captured empty land is settled for 3 turns before a village can be built on it.'
+      ]
+    },
+    {
       version: '3.3', date: '22 Dec 2026',
       notes: [
         'Every village, town, city and fortress has a tower with a retinue (2, 5, 14 and 40 soldiers). It joins the defence, and it is back every turn.',

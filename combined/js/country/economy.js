@@ -19,7 +19,7 @@
   // One turn of a nation's economy.
   C.economy = function (w, n) {
     var k = K(), mine = C.ownedBy(w, n), t = C.tiers(w, n);
-    mine.forEach(function (p) { if (p.occ > 0) p.occ--; });
+    mine.forEach(function (p) { if (p.occ > 0) p.occ--; if (p.settling > 0) p.settling--; });
     var pf = C.prodFactor(w, n);
     var farm = mine.filter(function (p) { return p.tier !== 'e' && C.feature(w, p) === 'farm'; }).length;
     var tradeP = mine.filter(function (p) { return p.tier !== 'e' && C.feature(w, p) === 'trade'; }).length;

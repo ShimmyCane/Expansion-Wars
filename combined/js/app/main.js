@@ -7,11 +7,12 @@
   var saved = W.loadLocal(), again = A.mode.id === 'unit' ? A.records.launch() : null, w = again || A.modes.ensure(saved);
   W.set(w);
   A.settings.init();
-  // ×2 fast-forward: the country and province scales run at double time while it is on.
+  // The speed-up button cycles ×1, ×2, ×4, ×8: the country and province scales run that much faster.
   D.$('fast').addEventListener('click', function () {
     var cur = W.get();
     if (!cur) return;
-    cur.view.fast = !cur.view.fast;
+    var S = W.CONFIG.SPEEDS, at = S.indexOf(cur.view.speedUp || 1);
+    cur.view.speedUp = S[(at + 1) % S.length];
     A.glance.clock(cur);
     W.changed('fast');
   });

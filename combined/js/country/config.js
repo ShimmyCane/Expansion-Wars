@@ -45,6 +45,11 @@
     WAR_UPKEEP: 1.5,         // the War direction eats this much more
     GAR_KEEP: 2,             // a garrison this small stays put when it moves towards the border
     AUTO_MOVE: 0.25,         // share of the spare garrison a border-bound province sends each step
+    // Taking land takes time. An attack (or a claim) takes at most TAKE_PER_ATTACK provinces; the nation that took land
+    // consolidates for CONSOLIDATE_TURNS turns before it attacks or claims again. Captured empty land is settled for
+    // W.SETTLE_TURNS turns (world/rules.js) before a village can be built on it.
+    TAKE_PER_ATTACK: 2,
+    CONSOLIDATE_TURNS: 2,
     MIGRATE_EVERY: 3,        // world seconds between garrison migrations: garrisons drift to the border all the time, peace or war
     TOWER_COST: { gold: 30, stone: 20 },   // upgrading a fortress tower (its range doubles)
     SCIENCE: { v: 0.5, t: 1, c: 2, f: 1.5 },
