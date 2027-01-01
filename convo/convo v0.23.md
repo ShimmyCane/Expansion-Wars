@@ -1,0 +1,25 @@
+# Expansion Wars — Convo v0.23 (lore)
+
+**Round:** you asked for a lore folder, drawings based on this game, and a prompt to develop your own world, inspired by Redwall, the mushroom games and Total War. Built: `lore/` (world so far, prompt), and 12 rough sketches in the Learning-to-Draw repo (Choose page, Expansion Wars tab). No game rules changed.
+
+## Questions
+
+1. **The idea underneath.** Proposed: *the land is awake, and it decides.* It explains why captured land drops a grade, takes time to settle and can revolt. Is that the heart of the world, or should it be something else?
+
+   > **Answer:**
+
+2. **Who lives there.** Animals only, as the company badges suggest, or animals and people together? The drafts assume animals only.
+
+   > **Answer:**
+
+3. **The nations.** Oakfield in one tree, Riverton on a bridge, Stonevale in rings, Mirewood on legs, Highmoor on a sleeping bison. Which ones are yes?
+
+   > **Answer:**
+
+4. **In the game.** Should lore show up in play later (a line on each nation's card, a name for each fortress), or stay in the drawings for now? Not built.
+
+   > **Answer:**
+
+---
+
+_Answers go inline above. Once a round is complete, the next version starts a new file._

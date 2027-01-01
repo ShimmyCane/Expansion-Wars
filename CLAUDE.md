@@ -3,6 +3,7 @@
 Purpose: a simple expansion game. Flags own spots, send soldiers along roads, take the whole map. First step toward bigger strategy games.
 
 - Design: `schematic.md`
+- Lore: `lore/` (start at `lore/README.md`; nothing is canon until Jimmy says yes)
 - Q&A history: `convo/` (never compact; start a new version instead)
 - AI notes: `04 AI/Expansion Wars/` (`brief.md`, `lessons.md`)
 - Shared conventions: root `CLAUDE.md` (public repo, privacy rules)
