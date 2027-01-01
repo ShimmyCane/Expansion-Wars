@@ -5,6 +5,10 @@
   var A = window.XW.app;
   A.changelog = [
     {
+      version: '3.5', date: '1 Jan 2027',
+      notes: ['The story of the world has begun, in the lore folder. The game plays the same.']
+    },
+    {
       version: '3.4', date: '23 Dec 2026',
       notes: [
         'The speed button cycles ×1, ×2, ×4 and ×8, on the country and province maps.',
