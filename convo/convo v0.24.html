@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expansion Wars — Convo v0.24 (lore)</title>
+<style>
+  :root { --ink: #22203a; --muted: #6b6880; --line: #e2dfd2; --bg: #fbf8e8; --card: #fff; --accent: #2f7a5f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; margin: 32px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 24px; }
+  .q { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 16px 0; }
+  .q h3 { font-size: 1.05rem; margin: 0 0 6px; }
+  .q p { margin: 6px 0; }
+  .q .ref { color: var(--muted); font-size: 0.95rem; }
+  label { display: block; font-weight: 600; margin-top: 12px; font-size: 0.95rem; }
+  textarea { width: 100%; min-height: 84px; margin-top: 6px; padding: 10px 12px; font: inherit; color: var(--ink); background: #fffefa; border: 1px solid var(--line); border-radius: 10px; resize: vertical; }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .draft { background: #f3f7f1; border-left: 4px solid var(--accent); padding: 8px 12px; border-radius: 6px; margin: 10px 0 0; font-size: 0.95rem; }
+  .bar { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 12px 0; margin-top: 28px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 600; padding: 10px 16px; border-radius: 999px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+  button.ghost { background: #efece0; color: var(--ink); }
+  .status { color: var(--muted); font-size: 0.95rem; }
+  .foot { color: var(--muted); font-size: 0.9rem; margin-top: 24px; }
+  code { background: #f0ede0; padding: 1px 5px; border-radius: 5px; font-size: 0.92em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Expansion Wars — Convo v0.24 (lore)</h1>
+  <p class="lede">Round: twenty questions to move the lore on. Your answers to v0.23 are in <code>lore/world.md</code>: the five nations are Canon, and the secondary and tertiary populations are a Proposed draft. Each question has a suggestion to react to; answer in your own words, or say yes to take the suggestion.</p>
+
+  <h2>The land and peace</h2>
+  <section class="q" id="q1">
+    <h3>1. In a peaceful world, what does winning look like?</h3>
+    <p class="draft">Suggestion (Proposed, not yet yes): A town that grows to a fortress and is trusted by its neighbours, with no one pushed out. Or: winning is letting the fog lift.</p>
+    <label for="a1">Answer</label>
+    <textarea id="a1" data-key="1"></textarea>
+  </section>
+
+  <section class="q" id="q2">
+    <h3>2. What is the land&#x27;s one like, the thing it wants?</h3>
+    <p class="draft">Suggestion (Proposed, not yet yes): It likes people who stay and want peace (your words). Or: it likes people who share. Which one, or another?</p>
+    <label for="a2">Answer</label>
+    <textarea id="a2" data-key="2"></textarea>
+  </section>
+
+  <section class="q" id="q3">
+    <h3>3. Does the fog still exist in a peaceful world, and what does lifting it mean?</h3>
+    <p class="draft">Suggestion (Proposed, not yet yes): The fog is the land&#x27;s morning mist: it burns off where the land trusts you, and comes back when it is frightened.</p>
+    <label for="a3">Answer</label>
+    <textarea id="a3" data-key="3"></textarea>
+  </section>
+
+  <section class="q" id="q4">
+    <h3>4. Can peace be broken, and by whom?</h3>
+    <p class="draft">Suggestion (Proposed, not yet yes): Only by a nation that is afraid of the others, never by the land itself. Or: the land does not break peace; only people do.</p>
+    <label for="a4">Answer</label>
+    <textarea id="a4" data-key="4"></textarea>
+  </section>
+
+  <h2>The five nations</h2>
+  <section class="q" id="q5">
+    <h3>5. How does the Oakfield and Riverton war end?</h3>
+    <p class="draft">Suggestion (Proposed, not yet yes): They share the one bridge plank, or one branch of the oak is given up for a new family.</p>
+    <label for="a5">Answer</label>
+    <textarea id="a5" data-key="5"></textarea>
+  </section>
+
+  <section class="q" id="q6">
+    <h3>6. What does a new ring in Stonevale mean?</h3>
+    <p class="draft">Suggestion (Proposed, not yet yes): A fright the whole land shares, so a ring is a memory of a bad season that everyone agreed to remember.</p>
+    <label for="a6">Answer</label>
+    <textarea id="a6" data-key="6"></textarea>
+  </section>
+
+  <section class="q" id="q7">
+    <h3>7. Is Mirewood&#x27;s &#x27;never fight&#x27; its choice, or its nature?</h3>
+    <p class="draft">Suggestion (Proposed, not yet yes): A choice it keeps, because it remembers the last time it fought.</p>
+    <label for="a7">Answer</label>
+    <textarea id="a7" data-key="7"></textarea>
+  </section>
+
+  <section class="q" id="q8">
+    <h3>8. Is the bison&#x27;s nap a gift to the others or a debt Highmoor owes?</h3>
+    <p class="draft">Suggestion (Proposed, not yet yes): A gift: the bison sleeps so the others can grow. Or: a debt, and someone must pay it back.</p>
+    <label for="a8">Answer</label>
+    <textarea id="a8" data-key="8"></textarea>
+  </section>
+
+  <h2>Secondary and tertiary populations</h2>
+  <section class="q" id="q9">
+    <h3>9. Should the hired companies (secondary) be hireable by any nation?</h3>
+    <p class="draft">Suggestion (Proposed, not yet yes): Yes, for gold or food, and they leave when the pay stops.</p>
+    <label for="a9">Answer</label>
+    <textarea id="a9" data-key="9"></textarea>
+  </section>
+
+  <section class="q" id="q10">
+    <h3>10. What does hiring cost: gold, food, or a favour owed?</h3>
+    <p class="draft">Suggestion (Proposed, not yet yes): Gold and food. A favour is a separate, later rule.</p>
+    <label for="a10">Answer</label>
+    <textarea id="a10" data-key="10"></textarea>
+  </section>
+
+  <section class="q" id="q11">
+    <h3>11. Should the ones who keep out of it (tertiary) ever be attacked?</h3>
+    <p class="draft">Suggestion (Proposed, not yet yes): No. A battle may pass their land, but it does not stop for them. Or: attacking them is a war crime the whole land remembers.</p>
+    <label for="a11">Answer</label>
+    <textarea id="a11" data-key="11"></textarea>
+  </section>
+
+  <section class="q" id="q12">
+    <h3>12. Which animals are the hired companies and which are the keepers, for each nation?</h3>
+    <p class="draft">Suggestion (Proposed, not yet yes): The draft has: Oakfield crows and squirrels; Riverton otters and beavers; Stonevale moles and snails; Mirewood frogs and ducks; Highmoor hares and snails.</p>
+    <label for="a12">Answer</label>
+    <textarea id="a12" data-key="12"></textarea>
+  </section>
+
+  <h2>The economy</h2>
+  <section class="q" id="q13">
+    <h3>13. What does each nation make that the others need?</h3>
+    <p class="draft">Suggestion (Proposed, not yet yes): Supper pots, with food as the shared stock (see research/lore/economy-options.md, option 1).</p>
+    <label for="a13">Answer</label>
+    <textarea id="a13" data-key="13"></textarea>
+  </section>
+
+  <section class="q" id="q14">
+    <h3>14. Should wood become a new resource?</h3>
+    <p class="draft">Suggestion (Proposed, not yet yes): Yes, because the bridge needs wood and Oakfield has the only tree.</p>
+    <label for="a14">Answer</label>
+    <textarea id="a14" data-key="14"></textarea>
+  </section>
+
+  <section class="q" id="q15">
+    <h3>15. Is food shared freely between nations, or sold?</h3>
+    <p class="draft">Suggestion (Proposed, not yet yes): Sold, but cheaply to neighbours who are at peace with you.</p>
+    <label for="a15">Answer</label>
+    <textarea id="a15" data-key="15"></textarea>
+  </section>
+
+  <h2>Generated maps</h2>
+  <section class="q" id="q16">
+    <h3>16. What is a generated map&#x27;s belief built from: its nations, its terrain, or both?</h3>
+    <p class="draft">Suggestion (Proposed, not yet yes): Both: the nations on it and the land under them.</p>
+    <label for="a16">Answer</label>
+    <textarea id="a16" data-key="16"></textarea>
+  </section>
+
+  <section class="q" id="q17">
+    <h3>17. How long is each map&#x27;s lore: one line, or a short page?</h3>
+    <p class="draft">Suggestion (Proposed, not yet yes): One line on the map&#x27;s card, and a short page for the map&#x27;s own story.</p>
+    <label for="a17">Answer</label>
+    <textarea id="a17" data-key="17"></textarea>
+  </section>
+
+  <h2>The bowl, Dot, and the names</h2>
+  <section class="q" id="q18">
+    <h3>18. What is in the pots?</h3>
+    <p class="draft">Suggestion (Proposed, not yet yes): Still secret. Each nation knows what it puts in, and nobody tells.</p>
+    <label for="a18">Answer</label>
+    <textarea id="a18" data-key="18"></textarea>
+  </section>
+
+  <section class="q" id="q19">
+    <h3>19. Does Dot the quail ever get hurt or lost?</h3>
+    <p class="draft">Suggestion (Proposed, not yet yes): Never hurt. Dot can be delayed by weather, and that is all.</p>
+    <label for="a19">Answer</label>
+    <textarea id="a19" data-key="19"></textarea>
+  </section>
+
+  <section class="q" id="q20">
+    <h3>20. When a general is lost, who wears the coat next?</h3>
+    <p class="draft">Suggestion (Proposed, not yet yes): Whoever the nation&#x27;s eldest keeper chooses. The coat passes on, and the name is a job.</p>
+    <label for="a20">Answer</label>
+    <textarea id="a20" data-key="20"></textarea>
+  </section>
+
+  <div class="bar">
+    <button id="copy" type="button">Copy answers as text</button>
+    <button id="clear" type="button" class="ghost">Clear all</button>
+    <span class="status" id="status">Answers are saved in this browser as you type.</span>
+  </div>
+
+  <p class="foot">Answers are kept in this browser until you clear them. Copy them into the chat when the round is done.</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'convo-v0.24-answers';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('textarea[data-key]'));
+  var status = document.getElementById('status');
+
+  function load() {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { saved = {}; }
+    boxes.forEach(function (b) { if (b.dataset.key in saved) b.value = saved[b.dataset.key]; });
+  }
+  function save() {
+    var out = {};
+    boxes.forEach(function (b) { out[b.dataset.key] = b.value; });
+    try { localStorage.setItem(KEY, JSON.stringify(out)); status.textContent = 'Saved in this browser.'; }
+    catch (e) { status.textContent = 'Could not save in this browser; use Copy.'; }
+  }
+  function asText() {
+    var titles = ['1. The idea underneath', '2. Who lives there', '3. The nations', '4. In the game'];
+    return boxes.map(function (b, i) {
+      return titles[i] + '\n> Answer: ' + (b.value.trim() || '(not answered)');
+    }).join('\n\n');
+  }
+
+  boxes.forEach(function (b) { b.addEventListener('input', save); });
+  document.getElementById('copy').addEventListener('click', function () {
+    var text = asText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { status.textContent = 'Copied. Paste it into the chat.'; },
+        function () { window.prompt('Copy these answers:', text); });
+    } else { window.prompt('Copy these answers:', text); }
+  });
+  document.getElementById('clear').addEventListener('click', function () {
+    if (!window.confirm('Clear all twenty answers?')) return;
+    boxes.forEach(function (b) { b.value = ''; });   // clears what is shown; the saved copy is cleared by save()
+    save();
+    status.textContent = 'Cleared.';
+  });
+  load();
+})();
+</script>
+</body>
+</html>

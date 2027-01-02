@@ -1,6 +1,6 @@
 # The world so far
 
-Marks: **Game** (true in the code), **Proposed** (waiting for Jimmy), **Canon** (Jimmy said yes). Nothing is canon yet.
+Marks: **Game** (true in the code), **Proposed** (waiting for Jimmy), **Canon** (Jimmy said yes). Canon so far: animals only; the five nations.
 
 ## The idea underneath
 
@@ -23,7 +23,9 @@ The rules already say this:
 
 ## Five nations, and yours
 
-**Game:** the names; Stonevale, Mirewood and Highmoor start as cautious neutrals. In a new campaign Oakfield and Riverton are at war. Everything else here is **Proposed**.
+**Game:** the names; Stonevale, Mirewood and Highmoor start as cautious neutrals. In a new campaign Oakfield and Riverton are at war.
+
+**Canon** (Jimmy, convo v0.23 Q3: "yes to all"): the five nations, with these homes, wants and troubles.
 
 | Nation | Home | Want | Trouble |
 |---|---|---|---|
@@ -36,30 +38,11 @@ The rules already say this:
 
 Why Oakfield and Riverton fight (**Proposed**): the bridge needs wood, and Oakfield has one tree.
 
-Jimmy's answer (convo v0.23, Q3): **"I like this direction."** Proposed: each nation also has a **secondary** and a **tertiary** population, who are more like mercenaries or non-participants in the battles. Nothing about these populations is written yet; the name of each and what they do is for the next round.
+Secondary and tertiary populations (**Proposed**, drafted by Claude for Jimmy to check; Jimmy's reply to convo v0.23 Q2 follow-up: "up to you to develop"):
 
-## The companies
-
-**Canon** (Jimmy, convo v0.23 Q2): **only animals live in this world.** Humans are not in it ("humans are too evil"). So no people on the pages, and no human characters in the lore.
-
-**Game:** each kind of soldier has an animal. **Proposed:** a beast's kind is the work it likes, never whether it is good. Every nation has all of them.
-
-| Company | Animal | A habit |
-|---|---|---|
-| Scouts | horse | tells you what it saw before you ask |
-| Pikemen | boar | the pike is always longer than needed, and useful for laundry |
-| Swordsmen | wolf | very polite; asks before every duel |
-| Archers | rabbit | shoots with its own ears |
-| Slingers | fox | keeps watch, mostly for lunch |
-| Catapults | bear | will throw anything except food |
-| Heavy cavalry | bison | slow to start, impossible to stop |
-| Recruits | duckling, in a helmet too big for it | follows whoever is in front |
-
-## The generals
-
-**Game:** generals are named from a list of 24: Ash, Birch, Cedar, Dale, Elm, Fern, Glen, Heath, Iris, Juniper, Kestrel, Linden, Moss, North, Oak, Pike, Quill, Reed, Sage, Thorn, Umber, Vale, Wren, Yew. Stars come at 2, 4, 8 and 16 net wins. An army that shrinks below 25 loses its general.
-
-**Proposed:** the name is a job, not a person. When General Moss is lost, somebody else finds the coat. Nobody has seen a General Moss without the hat.
+- **Secondary: the hired companies.** Each nation has a small company of animals from its own land who are not in its army. Any nation can hire them, for gold or food. They fight for whoever pays, and they leave when the pay stops. They are mercenaries, not citizens.
+- **Tertiary: the ones who keep out of it.** Animals who keep the land working (the bakers, the ferrymen, the shoe-keepers at the foot of the hill). They never fight, and they are not for hire. A battle can pass through their land; it does not stop for them.
+- **Proposed starting points:** Oakfield hires crows and keeps squirrels; Riverton hires otters and keeps beavers; Stonevale hires moles and keeps snails; Mirewood hires frogs and keeps ducks who sell the leaving bags; Highmoor hires hares and keeps the snails at the hill's foot.
 
 ## In the game, later (Proposed)
 

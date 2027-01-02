@@ -21,6 +21,11 @@
 
    > **Answer:** They should absolutely show up in play later. Note that the world map is generative, so each "map" should have it's own lore, even if it's just a theory of belief or being.
 
+### Follow-up from Jimmy
+
+- Which nations are yes? **Yes to all.** (now Canon in `lore/world.md`)
+- What are the secondary and tertiary populations? **Up to you to develop.** (drafted in `lore/world.md` as Proposed, for Jimmy to check)
+
 ---
 
 _Answered by Jimmy. What became Canon and what stays Proposed is in lore/world.md._
