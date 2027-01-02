@@ -40,28 +40,29 @@
     <p>Proposed: <em>the land is awake, and it decides.</em> It explains why captured land drops a grade, takes time to settle and can revolt. Is that the heart of the world, or should it be something else?</p>
     <p class="draft">Research draft (not yet yes): <em>the land is awake, and it likes people who stay</em>. See <code>research/lore/dots-road.md</code>.</p>
     <label for="a1">Answer</label>
-    <textarea id="a1" data-key="1"></textarea>
+    <textarea id="a1" data-key="1">I like it, but I think it&#x27;s more about people who want to live in peace. This is the year 2027, I feel like peace is a much better approach. War is just everywhere.</textarea>
   </section>
 
   <section class="q" id="q2">
     <h3>2. Who lives there</h3>
     <p>Animals only, as the company badges suggest, or animals and people together? The drafts assume animals only.</p>
     <label for="a2">Answer</label>
-    <textarea id="a2" data-key="2"></textarea>
+    <textarea id="a2" data-key="2">animals only. humans are too evil.</textarea>
   </section>
 
   <section class="q" id="q3">
     <h3>3. The nations</h3>
     <p>Oakfield in one tree, Riverton on a bridge, Stonevale in rings, Mirewood on legs, Highmoor on a sleeping bison. Which ones are yes?</p>
     <label for="a3">Answer</label>
-    <textarea id="a3" data-key="3"></textarea>
+    <textarea id="a3" data-key="3">hmm, interesting, they each should have a secondary. But I like this direction.
+There should be secondary and tertiary populations/ cultures, but are more like mercenaries or non participants in the battles.</textarea>
   </section>
 
   <section class="q" id="q4">
     <h3>4. In the game</h3>
     <p>Should lore show up in play later (a line on each nation's card, a name for each fortress), or stay in the drawings for now? Not built.</p>
     <label for="a4">Answer</label>
-    <textarea id="a4" data-key="4"></textarea>
+    <textarea id="a4" data-key="4">They should absolutely show up in play later. Note that the world map is generative, so each &quot;map&quot; should have it&#x27;s own lore, even if it&#x27;s just a theory of belief or being.</textarea>
   </section>
 
   <div class="bar">
@@ -70,7 +71,7 @@
     <span class="status" id="status">Answers are saved in this browser as you type.</span>
   </div>
 
-  <p class="foot">Answers go inline above. Once a round is complete, the next version starts a new file.</p>
+  <p class="foot">Answered by Jimmy. What became Canon and what stays Proposed is in <code>lore/world.md</code>. Answers go inline above. Once a round is complete, the next version starts a new file.</p>
 </main>
 <script>
 (function () {
@@ -82,7 +83,7 @@
   function load() {
     var saved = {};
     try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { saved = {}; }
-    boxes.forEach(function (b) { b.value = saved[b.dataset.key] || ''; });
+    boxes.forEach(function (b) { if (b.dataset.key in saved) b.value = saved[b.dataset.key]; });
   }
   function save() {
     var out = {};
@@ -107,7 +108,7 @@
   });
   document.getElementById('clear').addEventListener('click', function () {
     if (!window.confirm('Clear all four answers?')) return;
-    boxes.forEach(function (b) { b.value = ''; });
+    boxes.forEach(function (b) { b.value = ''; });   // clears what is shown; the saved copy is cleared by save()
     save();
     status.textContent = 'Cleared.';
   });
