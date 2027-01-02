@@ -5,6 +5,10 @@
   var A = window.XW.app;
   A.changelog = [
     {
+      version: '3.6', date: '1 Jan 2027',
+      notes: ['Notes on how the world is being built, and a first story draft, in research/lore. The game plays the same.']
+    },
+    {
       version: '3.5', date: '1 Jan 2027',
       notes: ['The story of the world has begun, in the lore folder. The game plays the same.']
     },
