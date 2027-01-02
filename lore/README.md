@@ -4,6 +4,7 @@ The world behind Expansion Wars: who lives there, why they march, and what the l
 
 - [`world.md`](world.md): what is known so far, and what is only proposed
 - [`prompt.md`](prompt.md): the prompt to paste into Claude to develop it further, one piece at a time
+- [`../research/lore/`](../research/lore/): what we learned about world building, and drafts waiting for a yes
 
 ## How it grows
 
