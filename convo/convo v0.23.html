@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expansion Wars — Convo v0.23 (lore)</title>
+<style>
+  :root { --ink: #22203a; --muted: #6b6880; --line: #e2dfd2; --bg: #fbf8e8; --card: #fff; --accent: #2f7a5f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; margin: 32px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 24px; }
+  .q { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 16px 0; }
+  .q h3 { font-size: 1.05rem; margin: 0 0 6px; }
+  .q p { margin: 6px 0; }
+  .q .ref { color: var(--muted); font-size: 0.95rem; }
+  label { display: block; font-weight: 600; margin-top: 12px; font-size: 0.95rem; }
+  textarea { width: 100%; min-height: 84px; margin-top: 6px; padding: 10px 12px; font: inherit; color: var(--ink); background: #fffefa; border: 1px solid var(--line); border-radius: 10px; resize: vertical; }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .draft { background: #f3f7f1; border-left: 4px solid var(--accent); padding: 8px 12px; border-radius: 6px; margin: 10px 0 0; font-size: 0.95rem; }
+  .bar { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 12px 0; margin-top: 28px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 600; padding: 10px 16px; border-radius: 999px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+  button.ghost { background: #efece0; color: var(--ink); }
+  .status { color: var(--muted); font-size: 0.95rem; }
+  .foot { color: var(--muted); font-size: 0.9rem; margin-top: 24px; }
+  code { background: #f0ede0; padding: 1px 5px; border-radius: 5px; font-size: 0.92em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Expansion Wars — Convo v0.23 (lore)</h1>
+  <p class="lede">Round: you asked for a lore folder, drawings based on this game, and a prompt to develop your own world, inspired by Redwall, the mushroom games and Total War. Built: <code>lore/</code> (world so far, prompt), and 12 rough sketches in the Learning-to-Draw repo (Choose page, Expansion Wars tab). No game rules changed.</p>
+
+  <h2>Questions</h2>
+
+  <section class="q" id="q1">
+    <h3>1. The idea underneath</h3>
+    <p>Proposed: <em>the land is awake, and it decides.</em> It explains why captured land drops a grade, takes time to settle and can revolt. Is that the heart of the world, or should it be something else?</p>
+    <p class="draft">Research draft (not yet yes): <em>the land is awake, and it likes people who stay</em>. See <code>research/lore/dots-road.md</code>.</p>
+    <label for="a1">Answer</label>
+    <textarea id="a1" data-key="1">I like it, but I think it&#x27;s more about people who want to live in peace. This is the year 2027, I feel like peace is a much better approach. War is just everywhere.</textarea>
+  </section>
+
+  <section class="q" id="q2">
+    <h3>2. Who lives there</h3>
+    <p>Animals only, as the company badges suggest, or animals and people together? The drafts assume animals only.</p>
+    <label for="a2">Answer</label>
+    <textarea id="a2" data-key="2">animals only. humans are too evil.</textarea>
+  </section>
+
+  <section class="q" id="q3">
+    <h3>3. The nations</h3>
+    <p>Oakfield in one tree, Riverton on a bridge, Stonevale in rings, Mirewood on legs, Highmoor on a sleeping bison. Which ones are yes?</p>
+    <label for="a3">Answer</label>
+    <textarea id="a3" data-key="3">hmm, interesting, they each should have a secondary. But I like this direction.
+There should be secondary and tertiary populations/ cultures, but are more like mercenaries or non participants in the battles.</textarea>
+  </section>
+
+  <section class="q" id="q4">
+    <h3>4. In the game</h3>
+    <p>Should lore show up in play later (a line on each nation's card, a name for each fortress), or stay in the drawings for now? Not built.</p>
+    <label for="a4">Answer</label>
+    <textarea id="a4" data-key="4">They should absolutely show up in play later. Note that the world map is generative, so each &quot;map&quot; should have it&#x27;s own lore, even if it&#x27;s just a theory of belief or being.</textarea>
+  </section>
+
+  <div class="bar">
+    <button id="copy" type="button">Copy answers as text</button>
+    <button id="clear" type="button" class="ghost">Clear all</button>
+    <span class="status" id="status">Answers are saved in this browser as you type.</span>
+  </div>
+
+  <p class="foot">Answered by Jimmy. What became Canon and what stays Proposed is in <code>lore/world.md</code>. Answers go inline above. Once a round is complete, the next version starts a new file.</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'convo-v0.23-answers';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('textarea[data-key]'));
+  var status = document.getElementById('status');
+
+  function load() {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { saved = {}; }
+    boxes.forEach(function (b) { if (b.dataset.key in saved) b.value = saved[b.dataset.key]; });
+  }
+  function save() {
+    var out = {};
+    boxes.forEach(function (b) { out[b.dataset.key] = b.value; });
+    try { localStorage.setItem(KEY, JSON.stringify(out)); status.textContent = 'Saved in this browser.'; }
+    catch (e) { status.textContent = 'Could not save in this browser; use Copy.'; }
+  }
+  function asText() {
+    var titles = ['1. The idea underneath', '2. Who lives there', '3. The nations', '4. In the game'];
+    return boxes.map(function (b, i) {
+      return titles[i] + '\n> Answer: ' + (b.value.trim() || '(not answered)');
+    }).join('\n\n');
+  }
+
+  boxes.forEach(function (b) { b.addEventListener('input', save); });
+  document.getElementById('copy').addEventListener('click', function () {
+    var text = asText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { status.textContent = 'Copied. Paste it into the chat.'; },
+        function () { window.prompt('Copy these answers:', text); });
+    } else { window.prompt('Copy these answers:', text); }
+  });
+  document.getElementById('clear').addEventListener('click', function () {
+    if (!window.confirm('Clear all four answers?')) return;
+    boxes.forEach(function (b) { b.value = ''; });   // clears what is shown; the saved copy is cleared by save()
+    save();
+    status.textContent = 'Cleared.';
+  });
+  load();
+})();
+</script>
+</body>
+</html>
