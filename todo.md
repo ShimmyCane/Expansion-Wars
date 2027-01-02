@@ -2,6 +2,19 @@
 
 Built from the feedback notes (round 2). Each item says whether it is done, and what decision it still needs.
 
+## Tickets from the lore (convo v0.24)
+
+- [ ] **Balance food** (asked for, Q15). Food is sold between nations, cheaply. Today a starving army loses 3% a turn (`country/economy.js`).
+
+Implied by other answers; not yet asked for as tickets, so confirm before building:
+
+- [ ] A lost general is replaced after 4 turns if the army is big enough (Q20). Today the new one appears at once (`world/generals.js`).
+- [ ] Fortresses can be turned into civilian buildings, for science, culture and population (Q1).
+- [ ] Regional hired companies that can rebel; an elite for each nation (Q9, Q12).
+- [ ] The land curses whoever attacks the ones who keep out of it (Q11).
+- [ ] Fighting causes decay, and poorer tribes rise from it (Q5).
+- [ ] Generated backstory and a short page for each map, with a few turns before the game starts (Q16, Q17).
+
 ## Done in this round
 
 - [x] Send 10 / 25 / 50 / 100%, default 25%, minimum two soldiers. Button in the top-left corner of the board.

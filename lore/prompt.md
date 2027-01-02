@@ -11,9 +11,10 @@ READ FIRST, if you can: lore/README.md and lore/world.md (Expansion-Wars repo). 
 Game are fixed by the rules. Canon is approved. Proposed can be changed or dropped.
 
 THE WORLD IN SHORT
-The land is awake, and it decides. Mushrooms sprout where people are wanted and grow from
-village to town, city and fortress; people live inside. Land taken by force sulks, and drops
-a grade. A cloud hides whatever does not trust you. Five nations, and the player's own, all
+The land is awake. It wants to be tended and cared for, and it does not like death. Only
+animals live here, and they want to live in peace. Mushrooms grow from village to town, city
+and fortress, and the animals live inside. Land taken by force sulks, and drops a grade. A
+morning fog hides whatever does not trust you. Five nations, and the player's own, all
 want something reasonable, and the wants collide. Animals serve in companies (boar pikemen,
 rabbit archers, fox slingers, bear catapults). We can look at it from three distances: the
 whole country, one land, one doorstep.
@@ -52,18 +53,18 @@ Step 4. When I choose, write the final version in under 150 words, and list anyt
         world.md that must change to fit. Mark it Canon only when I say yes.
 Do not write long histories, and do not fill the gaps I have left open without asking.
 
-TODAY'S PIECE: why does the bison under Highmoor sleep, and who is trying to keep it asleep?
+TODAY'S PIECE: who are the poorer tribes, and what would they need to stop threatening the peace?
 ```
 
 ## Good next pieces
 
 Work down the list; each answer makes the next one easier. Swap one in as the last line.
 
-1. Is "the land is awake, and it decides" the right idea underneath? Give me three rivals to it.
+1. Who was the first to forget what Highmoor owes the bison, and how could someone find out?
 2. What is this land called, and who calls it something else?
 3. What does Oakfield believe about Riverton that is not true, and the other way round?
 4. Who wears General Moss's coat now, and who wore it before?
-5. What is one thing under the cloud of war that nobody would guess?
+5. What is one thing under the morning fog that nobody would guess?
 6. What does a very old fortress remember?
 7. What do soldiers eat on the march, and what song goes with it?
 8. A small ordinary person who never fights, and why every nation needs them.
